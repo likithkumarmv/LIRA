@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+python-dotenv
+supabase
+apscheduler
+langchain
+langchain-google-genai
+google-generativeai
+httpx
+feedparser
+twilio
+python-multipart
+websockets
+pydantic
