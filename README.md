@@ -262,7 +262,15 @@ ngrok http 8000
 # https://<ngrok-id>.ngrok-free.app/vox/webhook
 ```
 
-### Terminal 3 — Frontend
+### Terminal 3 — Telegram Ingestion Agent
+```bash
+cd backend
+.\venv\Scripts\Activate
+python -m agents.telegram_bot
+```
+*(This starts the polling bot that reads SOS messages and passes them to the Gemini Analyst)*
+
+### Terminal 4 — Frontend
 ```bash
 cd frontend
 npm install
@@ -273,6 +281,17 @@ npm run dev
 - **Dashboard**: http://localhost:3000/dashboard
 - **Field Responder**: http://localhost:3000/field
 - **API Docs**: http://localhost:8000/docs
+
+---
+
+## 📱 How to Use the Telegram Integration
+
+1. **Create the Bot:** Message [@BotFather](https://t.me/botfather) on Telegram, type `/newbot`, and follow the steps to get an API Token.
+2. **Add to `.env`:** Paste your token in `backend/.env` under `TELEGRAM_BOT_TOKEN`.
+3. **Start the Agent:** Ensure Terminal 3 (`python -m agents.telegram_bot`) is running.
+4. **Trigger the Workflow:** Message your bot on Telegram. You can paste a panic message like:
+   > *"Help! The water level is rising very fast in Sector 4, me and my family are trapped on the roof. Need rescue immediately!"*
+5. **Watch the Dashboard:** The message will instantly appear on the "Telegram Inbound Stream" panel. The Analyst Agent will evaluate it, check satellite context, and generate an active incident!
 
 ---
 
