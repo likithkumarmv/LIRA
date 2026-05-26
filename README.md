@@ -83,7 +83,7 @@ This section maps **every LIRA feature** directly to the hackathon judging crite
 | 5 cooperative AI agents | ✅ Live | Trigger demo → watch agent log stream |
 | Gemini NLP Telegram verification | ✅ Live | Telegram Inbound Stream / NLP badge on map |
 | MapLibre 3D severity towers | ✅ Live | Dashboard map |
-| Floating Satellite Overlays (NASA/OWM) | ✅ Live | 🛰️ Left/Right floating cards on map |
+| Tactical Telemetry Header & Real-time GPS Resources | ✅ Live | Sleek map headers and dynamic GPS coordinates sidebar |
 | Multilingual SMS broadcast | ✅ Live | Comms Hub panel → Launch Multichain Dispatch |
 | VoIP authorization (Vapi) | ✅ Live | Modal Pipeline → Authorize Vox / Talk to Vox |
 | Vox multilingual voice dispatch | ✅ Live | Comms Hub → Vox Voice Config |
@@ -226,9 +226,10 @@ Phase 4 — Government Integration
 - **Herald** — Gemini multilingual SMS (5 Indian languages via Twilio)
 - **Vox** — Vapi.ai outbound VoIP with verbal consent authorization and custom regional language routing (Hindi, Kannada, Tamil, English) via the Comms Hub dashboard
 
-### 2. 🗺️ Live Intelligence Map
+### 2. 🗺️ Live Intelligence Map & Real GPS Resources
 - MapLibre GL JS with 3D fill-extrusion severity towers pitched at 45 degrees
-- 5 NASA/NOAA satellite overlays (True Color, Flood IR, Active Fires, Weather Radar, Night Lights)
+- Tactical Telemetry Header — Sleek, responsive telemetry panel presenting hazard levels and real coordinates
+- Real GPS Resources — Fully integrated database resource cards showcasing exact latitude/longitude access and capacity ratios
 - Resource, volunteer, and NLP-verified citizen report pins with live popups
 
 ### 3. 📱 Integrated Telegram AI Gateway
