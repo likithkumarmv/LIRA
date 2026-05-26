@@ -105,6 +105,30 @@ CREATE TABLE broadcasts (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- TELEGRAM MESSAGES TABLE (Recent Inbound stream logs)
+CREATE TABLE telegram_messages (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  chat_id TEXT NOT NULL,
+  username TEXT DEFAULT 'anonymous',
+  message_text TEXT NOT NULL,
+  lat DOUBLE PRECISION,
+  lng DOUBLE PRECISION,
+  bot_response TEXT,
+  status TEXT DEFAULT 'processed',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- INCIDENT CHAT HISTORY TABLE (AI chatbot logs)
+CREATE TABLE incident_chat_history (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  chat_id TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('user', 'bot', 'system')),
+  message TEXT NOT NULL,
+  language_code TEXT DEFAULT 'en',
+  incident_id UUID REFERENCES incidents(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Enable Row Level Security (open for hackathon)
 ALTER TABLE incidents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE resources ENABLE ROW LEVEL SECURITY;
@@ -112,6 +136,8 @@ ALTER TABLE citizen_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE agent_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE volunteers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE broadcasts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE telegram_messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE incident_chat_history ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Allow all" ON incidents FOR ALL USING (true);
 CREATE POLICY "Allow all" ON resources FOR ALL USING (true);
@@ -119,13 +145,12 @@ CREATE POLICY "Allow all" ON citizen_reports FOR ALL USING (true);
 CREATE POLICY "Allow all" ON agent_logs FOR ALL USING (true);
 CREATE POLICY "Allow all" ON volunteers FOR ALL USING (true);
 CREATE POLICY "Allow all" ON broadcasts FOR ALL USING (true);
+CREATE POLICY "Allow all" ON telegram_messages FOR ALL USING (true);
+CREATE POLICY "Allow all" ON incident_chat_history FOR ALL USING (true);
 
--- Enable Realtime on all tables
-ALTER PUBLICATION supabase_realtime ADD TABLE incidents;
-ALTER PUBLICATION supabase_realtime ADD TABLE resources;
-ALTER PUBLICATION supabase_realtime ADD TABLE agent_logs;
-ALTER PUBLICATION supabase_realtime ADD TABLE citizen_reports;
-ALTER PUBLICATION supabase_realtime ADD TABLE broadcasts;
+-- Enable Realtime on all tables (safe check and recreation)
+DROP PUBLICATION IF EXISTS supabase_realtime;
+CREATE PUBLICATION supabase_realtime FOR TABLE incidents, resources, agent_logs, citizen_reports, broadcasts, telegram_messages, incident_chat_history;
 
 -- MIGRATION: Add NLP verification columns if running against an existing DB
 -- (Safe to run multiple times; IF NOT EXISTS guards are idempotent)

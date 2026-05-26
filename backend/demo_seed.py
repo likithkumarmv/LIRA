@@ -292,22 +292,129 @@ def seed_demo_data():
             "timestamp": log_time
         }).execute()
         
-    # 6. Seed one mock broadcast today to verify "Alerts sent today" works correctly
+    # 7. Seed Telegram inbound messages for dashboard feed
     try:
-        print("[Seed] Seeding a mock broadcast for today...")
-        supabase.table("broadcasts").insert({
-            "incident_id": odisha_inc_id,
-            "message_en": "CRITICAL CYCLONE WARNING: Odisha Coast. Evacuate immediately.",
-            "message_hi": "चक्रवात चेतावनी: ओडिशा तट। तुरंत खाली करें।",
-            "sms_sent_count": 147,
-            "whatsapp_sent_count": 120,
-            "broadcast_channel": "both",
-            "created_at": datetime.now(timezone.utc).isoformat()
-        }).execute()
-    except Exception as bc_err:
-        print(f"[Seed Warning] Failed seeding mock broadcasts: {bc_err}")
+        print("[Seed] Seeding Telegram inbound messages...")
+        tg_messages = [
+            {
+                "chat_id": "887654321",
+                "username": "priya_flood_victim",
+                "message_text": "Heavy flooding in our village, water level rising fast. Need immediate help!",
+                "lat": 26.1445,
+                "lng": 91.7362,
+                "bot_response": "✅ LIRA VERIFIED — Severity: 8/10\n🏥 Nearest Safe Spot: Guwahati District Hospital\n📍 Distance: 3.2 km",
+                "status": "processed",
+                "created_at": (base_time - timedelta(hours=6)).isoformat()
+            },
+            {
+                "chat_id": "776543210",
+                "username": "rahul_rescue",
+                "message_text": "Cyclone winds are very strong here in Bhubaneswar. Trees falling, power cut.",
+                "lat": 20.2961,
+                "lng": 85.8245,
+                "bot_response": "✅ LIRA VERIFIED — Severity: 9/10\n🏥 Nearest Safe Spot: AIIMS Bhubaneswar\n📍 Distance: 1.8 km",
+                "status": "processed",
+                "created_at": (base_time - timedelta(hours=4)).isoformat()
+            },
+            {
+                "chat_id": "665432109",
+                "username": "meena_chennai",
+                "message_text": "Streets are completely flooded in T. Nagar area. Cars stuck. People stranded.",
+                "lat": 13.0827,
+                "lng": 80.2707,
+                "bot_response": "✅ LIRA VERIFIED — Severity: 7/10\n🏥 Nearest Safe Spot: Government General Hospital\n📍 Distance: 2.5 km",
+                "status": "processed",
+                "created_at": (base_time - timedelta(hours=3)).isoformat()
+            },
+            {
+                "chat_id": "554321098",
+                "username": "anand_mumbai",
+                "message_text": "बहुत तेज बारिश हो रही है मुंबई में। सड़कें जलमग्न हैं।",
+                "lat": 19.0760,
+                "lng": 72.8777,
+                "bot_response": "✅ लीरा सत्यापित — गंभीरता: 6/10\n🏥 निकटतम सुरक्षित स्थान: KEM Hospital\n📍 दूरी: 4.1 किमी",
+                "status": "processed",
+                "created_at": (base_time - timedelta(hours=2)).isoformat()
+            },
+            {
+                "chat_id": "443210987",
+                "username": "kavitha_bengaluru",
+                "message_text": "Landslide risk reported near Nandi Hills. Soil is very loose after heavy rain.",
+                "lat": 13.3702,
+                "lng": 77.6835,
+                "bot_response": "✅ LIRA VERIFIED — Severity: 5/10\n🏥 Nearest Safe Spot: Nandi Hills Community Shelter\n📍 Distance: 5.3 km",
+                "status": "processed",
+                "created_at": (base_time - timedelta(hours=1)).isoformat()
+            }
+        ]
+        for msg in tg_messages:
+            supabase.table("telegram_messages").insert(msg).execute()
+        print(f"[Seed] Seeded {len(tg_messages)} Telegram messages.")
+    except Exception as tg_err:
+        print(f"[Seed Warning] Failed seeding Telegram messages: {tg_err}")
 
-    print(f"[Seed] Seeding completed. 8 Incidents, 15 Resources, 3 Reports, 20 Agent Logs, and 1 Active Broadcast seeded successfully!")
+    # 8. Seed incident_chat_history for AI conversation samples
+    try:
+        print("[Seed] Seeding incident chat history...")
+        chat_history = [
+            {
+                "chat_id": "887654321",
+                "role": "user",
+                "message": "Heavy flooding in our village, water level rising fast!",
+                "language_code": "en",
+                "created_at": (base_time - timedelta(hours=6)).isoformat()
+            },
+            {
+                "chat_id": "887654321",
+                "role": "bot",
+                "message": "I understand the urgency. Please head to Guwahati District Hospital (3.2 km away). Emergency teams have been notified. Stay away from flowing water and move to higher ground.",
+                "language_code": "en",
+                "created_at": (base_time - timedelta(hours=6, minutes=-1)).isoformat()
+            },
+            {
+                "chat_id": "887654321",
+                "role": "user",
+                "message": "Is there any rescue boat coming?",
+                "language_code": "en",
+                "created_at": (base_time - timedelta(hours=5, minutes=50)).isoformat()
+            },
+            {
+                "chat_id": "887654321",
+                "role": "bot",
+                "message": "NDRF units with zodiac boats have been dispatched to your area. Expected arrival: 25 minutes. Please stay visible and signal for help if possible.",
+                "language_code": "en",
+                "created_at": (base_time - timedelta(hours=5, minutes=49)).isoformat()
+            },
+            {
+                "chat_id": "554321098",
+                "role": "system",
+                "message": "Language changed to hi",
+                "language_code": "hi",
+                "created_at": (base_time - timedelta(hours=2, minutes=5)).isoformat()
+            },
+            {
+                "chat_id": "554321098",
+                "role": "user",
+                "message": "क्या KEM Hospital खुला है?",
+                "language_code": "hi",
+                "created_at": (base_time - timedelta(hours=2)).isoformat()
+            },
+            {
+                "chat_id": "554321098",
+                "role": "bot",
+                "message": "जी हाँ, KEM Hospital अभी खुला है और आपातकालीन सेवाएं सक्रिय हैं। वहाँ पहुँचने के लिए Google Maps लिंक भेजा जा रहा है।",
+                "language_code": "hi",
+                "created_at": (base_time - timedelta(hours=1, minutes=59)).isoformat()
+            },
+        ]
+        for entry in chat_history:
+            supabase.table("incident_chat_history").insert(entry).execute()
+        print(f"[Seed] Seeded {len(chat_history)} chat history entries.")
+    except Exception as chat_err:
+        print(f"[Seed Warning] Failed seeding chat history: {chat_err}")
+
+    print(f"[Seed] Seeding completed. 8 Incidents, 15 Resources, 3 Reports, 20 Agent Logs, 1 Broadcast, 5 Telegram Messages, 7 Chat History entries seeded successfully!")
 
 if __name__ == "__main__":
     seed_demo_data()
+

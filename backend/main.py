@@ -16,6 +16,7 @@ from routers.resources import router as resources_router
 from routers.broadcasts import router as broadcasts_router
 from routers.citizen import router as citizen_router
 from routers import vox
+from routers import validate
 from routers.volunteers import router as volunteers_router
 from routers.analytics import router as analytics_router
 from routers.role import router as role_router
@@ -44,11 +45,14 @@ app.include_router(resources_router, prefix="/resources", tags=["Resources"])
 app.include_router(broadcasts_router, prefix="/broadcasts", tags=["Broadcasts"])
 app.include_router(citizen_router, prefix="/citizen", tags=["Citizen"])
 app.include_router(vox.router, tags=["Vox AI Voice Engine"])
+app.include_router(validate.router, tags=["Validate"])
 app.include_router(analytics_router, prefix="/analytics", tags=["Analytics"])
 app.include_router(volunteers_router, prefix="/volunteers", tags=["Volunteers"])
 app.include_router(role_router, prefix="/roles", tags=["Roles"])
 app.include_router(load_test_router, prefix="/load", tags=["Load Test"])
+app.include_router(load_test_router, tags=["Load Test"])
 app.include_router(crisis_router, prefix="/crisis", tags=["Crisis Management AI"])
+app.include_router(crisis_router, tags=["Crisis Management AI Root"])
 app.include_router(telegram_router, prefix="/telegram", tags=["Telegram Gateway"])
 
 # 6. WebSocket Connection Manager

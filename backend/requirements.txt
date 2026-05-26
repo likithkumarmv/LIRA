@@ -12,3 +12,4 @@ twilio
 python-multipart
 websockets
 pydantic
+tortoise-orm
