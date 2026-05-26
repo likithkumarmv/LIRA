@@ -113,3 +113,9 @@ apply_live_data.py
 apply_overpass.py
 backend/test_call.py
 versions/
+
+# Environment configurations
+.env
+.env.local
+.env.production
+*.env

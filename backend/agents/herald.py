@@ -14,6 +14,11 @@ if api_key:
 else:
     print("[Herald] Warning: GEMINI_API_KEY is not configured in the environment.")
 
+# Environment check for Twilio WhatsApp number
+twilio_whatsapp_number = os.environ.get("TWILIO_WHATSAPP_NUMBER", "").strip()
+if twilio_whatsapp_number and not twilio_whatsapp_number.startswith("whatsapp:"):
+    print("[Herald Config Warning] TWILIO_WHATSAPP_NUMBER does not start with 'whatsapp:'. Sandbox alerts might fail.")
+
 # Helper to clean markdown JSON blocks from Gemini responses
 def clean_json_response(text: str) -> str:
     cleaned = text.strip()
@@ -89,14 +94,14 @@ Respond ONLY in this JSON (no markdown, no backticks, pure JSON):
     whatsapp_sent_count = 0
     email_sent = False
     
-    twilio_sid = os.getenv("TWILIO_ACCOUNT_SID", "").strip()
-    twilio_token = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
-    twilio_number = os.getenv("TWILIO_PHONE_NUMBER", "").strip()
-    demo_number = os.getenv("DEMO_PHONE_NUMBER", "").strip()
+    twilio_sid = os.environ.get("TWILIO_ACCOUNT_SID", "").strip()
+    twilio_token = os.environ.get("TWILIO_AUTH_TOKEN", "").strip()
+    twilio_number = os.environ.get("TWILIO_PHONE_NUMBER", "").strip()
+    demo_number = os.environ.get("RECIPIENT_PHONE_NUMBER", "").strip()
     
-    gmail_sender = os.getenv("GMAIL_SENDER", "").strip()
-    gmail_password = os.getenv("GMAIL_APP_PASSWORD", "").strip()
-    demo_email = os.getenv("DEMO_EMAIL", "").strip()
+    gmail_sender = os.environ.get("GMAIL_SENDER", "").strip()
+    gmail_password = os.environ.get("GMAIL_APP_PASSWORD", "").strip()
+    demo_email = os.environ.get("DEMO_EMAIL", "").strip()
     
     # Check if credentials are present
     has_twilio = bool(twilio_sid and twilio_token and demo_number)
@@ -105,13 +110,13 @@ Respond ONLY in this JSON (no markdown, no backticks, pure JSON):
     # 3a. TWILIO SMS (independent try/catch)
     if has_twilio and twilio_number and (channel == "sms" or channel == "both" or channel == "all"):
         try:
-            print(f"[Herald] Connecting to Twilio to dispatch SMS to demo number: {demo_number}...")
+            print(f"[Herald] Connecting to Twilio to dispatch SMS...")
             client = Client(twilio_sid, twilio_token)
             sms_body = f"🚨 LIRA ALERT: {translations['en']}\n📍 Map: {maps_link}"
             message = client.messages.create(
                 body=sms_body,
-                from_=twilio_number,
-                to=demo_number
+                from_=os.environ.get("TWILIO_PHONE_NUMBER"),
+                to=os.environ.get("RECIPIENT_PHONE_NUMBER")
             )
             sms_sent_count = 1
             print(f"[Herald] Twilio SMS successfully dispatched. Message SID: {message.sid}")
@@ -125,7 +130,7 @@ Respond ONLY in this JSON (no markdown, no backticks, pure JSON):
     # 3b. TWILIO WHATSAPP (independent try/catch)
     if has_twilio and (channel == "whatsapp" or channel == "both" or channel == "all"):
         try:
-            print(f"[Herald] Connecting to Twilio to dispatch WhatsApp alert to demo number: {demo_number}...")
+            print(f"[Herald] Connecting to Twilio to dispatch WhatsApp alert...")
             client = Client(twilio_sid, twilio_token)
             
             # Format using WhatsApp markdown (* for bold, _ for italic, and structured emoji formatting)
@@ -140,8 +145,8 @@ Respond ONLY in this JSON (no markdown, no backticks, pure JSON):
             
             message = client.messages.create(
                 body=whatsapp_body,
-                from_="whatsapp:+14155238886",
-                to=f"whatsapp:{demo_number}"
+                from_=os.environ.get("TWILIO_WHATSAPP_NUMBER"),
+                to="whatsapp:" + os.environ.get("RECIPIENT_PHONE_NUMBER")
             )
             whatsapp_sent_count = 1
             print(f"[Herald] Twilio WhatsApp successfully dispatched. Message SID: {message.sid}")
@@ -207,7 +212,8 @@ Respond ONLY in this JSON (no markdown, no backticks, pure JSON):
             "message_bn": translations["bn"],
             "sms_sent_count": sms_sent_count,
             "whatsapp_sent_count": whatsapp_sent_count,
-            "broadcast_channel": channel
+            "broadcast_channel": channel,
+            "whatsapp_sent": bool(whatsapp_sent_count > 0)
         }).execute()
         print(f"[Herald] Saved emergency broadcasts to Supabase broadcasts table.")
     except Exception as e:

@@ -195,7 +195,7 @@ def seed_demo_data():
         {"name": "NDRF Battalion 5 Pune", "type": "ndrf", "capacity": 220, "available": 220, "lat": 18.5204, "lng": 73.8567, "district": "Pune", "state": "Maharashtra", "is_deployed": False},
         {"name": "NDRF Battalion 8 Ghaziabad", "type": "ndrf", "capacity": 150, "available": 150, "lat": 28.6692, "lng": 77.4538, "district": "Ghaziabad", "state": "Uttar Pradesh", "is_deployed": False},
         # 4 Medical Camps
-        {"name": "Victoria Hospital Camp Bengaluru", "type": "medical", "capacity": 500, "available": 400, "lat": 12.9716, "lng": 77.5946, "district": "Bengaluru", "state": "Karnataka", "is_deployed": True},
+        {"name": "Victoria Hospital Camp (Noble Residency)", "type": "medical", "capacity": 500, "available": 400, "lat": 12.8755, "lng": 77.6085, "district": "Bengaluru", "state": "Karnataka", "is_deployed": True},
         {"name": "Hyderabad Medical Camp", "type": "medical", "capacity": 300, "available": 240, "lat": 17.3850, "lng": 78.4867, "district": "Hyderabad", "state": "Telangana", "is_deployed": True},
         {"name": "AIIMS Bhubaneswar Medical Base", "type": "medical", "capacity": 400, "available": 400, "lat": 20.2961, "lng": 85.8245, "district": "Bhubaneswar", "state": "Odisha", "is_deployed": False},
         {"name": "Guwahati Medical Camp", "type": "medical", "capacity": 250, "available": 250, "lat": 26.1445, "lng": 91.7362, "district": "Guwahati", "state": "Assam", "is_deployed": False},
@@ -206,7 +206,7 @@ def seed_demo_data():
         # 3 Shelter Camps
         {"name": "Chennai Shelter Camp 1", "type": "shelter", "capacity": 2000, "available": 2000, "lat": 13.0827, "lng": 80.2707, "district": "Chennai", "state": "Tamil Nadu", "is_deployed": False},
         {"name": "Kochi Coastal Shelter Camp", "type": "shelter", "capacity": 1500, "available": 1500, "lat": 9.9312, "lng": 76.2673, "district": "Kochi", "state": "Kerala", "is_deployed": False},
-        {"name": "Bhuj Shelter Camp", "type": "shelter", "capacity": 1200, "available": 1200, "lat": 23.2504, "lng": 69.6693, "district": "Bhuj", "state": "Gujarat", "is_deployed": False}
+        {"name": "Doddakammanahalli Shelter Camp (Survey No. 137)", "type": "shelter", "capacity": 1200, "available": 1200, "lat": 12.8750, "lng": 77.6080, "district": "Bengaluru", "state": "Karnataka", "is_deployed": False}
     ]
 
     print("[Seed] Seeding 15 real Indian coordinates resources...")
@@ -278,7 +278,7 @@ def seed_demo_data():
         ("Herald", "[Herald] Translation payload complete in 5 target dialects: English, Hindi, Kannada, Tamil, Bengali.", odisha_inc_id),
         ("Herald", "[Herald] Twilio REST adapter dispatching evacuations warnings directly to subscriber cellular cell numbers.", odisha_inc_id),
         ("Vox", "[Vox] VoIP outbound authorization triggered. Constructing commander live briefing variables.", odisha_inc_id),
-        ("Vox", "[Vox] Dialing outbound Vapi authorization line to +916364540011. Dialing status: RINGING...", odisha_inc_id),
+        ("Vox", f"[Vox] Dialing outbound Vapi authorization line to {os.environ.get('RECIPIENT_PHONE_NUMBER', '+916364540011')}. Dialing status: RINGING...", odisha_inc_id),
         ("Vox", "[Vox] Commander answered. Assistant transcript: 'Do you authorize deployed emergency assets?' Response: 'Yes.'", odisha_inc_id),
         ("Vox", "[Vox] Keyphrase authorization resolved. Full autonomous loop completed in 11 seconds. LIRA active.", odisha_inc_id)
     ]

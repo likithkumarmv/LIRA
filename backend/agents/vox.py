@@ -101,7 +101,7 @@ CURRENT STATUS
         print(f"[Vox Email] ❌ Failed to send email: {e}")
 
 
-async def trigger_dual_call(incident: dict, manager_phone: str, citizen_phone: str):
+async def trigger_dual_call(incident: dict, manager_phone: str, citizen_phone: str, scout_data: dict = None, commander_data: dict = None):
     """
     Triggers concurrent Dual-Call Vapi.ai pipeline.
     1. Manager Call: Slow, clear briefing with DTMF options (Press 1 / Press 2).
@@ -131,6 +131,28 @@ async def trigger_dual_call(incident: dict, manager_phone: str, citizen_phone: s
     inc_type = incident.get('type', 'emergency')
     lat = incident.get('lat', 'N/A')
     lng = incident.get('lng', 'N/A')
+
+    # Extract weather condition metrics
+    weather_temp = "26.5"
+    weather_wind = "45.2"
+    gdacs_alert = "RED"
+    if scout_data and "weather" in scout_data:
+        weather_temp = str(scout_data["weather"].get("temp_celsius", "26.5"))
+        weather_wind = str(scout_data["weather"].get("wind_speed_kmh", "45.2"))
+        gdacs_alert = scout_data.get("gdacs", {}).get("alert_level", "RED")
+
+    # Extract commander plan metrics
+    nearest_base = "Unknown Base"
+    distance_km = "0.0"
+    deployed_units = "0"
+    safe_spot = "the nearest shelter"
+    if commander_data:
+        nearest_base = commander_data.get("nearest_resource", "Unknown Base")
+        dist = commander_data.get("distance_km")
+        distance_km = f"{dist:.1f}" if dist is not None else "0.0"
+        deployed_units = str(commander_data.get("deployed_count", 0))
+        safe_spot = commander_data.get("nearest_resource", "the nearest shelter")
+
     # MANAGER PROMPT — Slow, clear, structured with two DTMF options
     # ──────────────────────────────────────────────────────────────────────
     manager_prompt = (
@@ -148,27 +170,26 @@ async def trigger_dual_call(incident: dict, manager_phone: str, citizen_phone: s
 
         f"Start the call by saying exactly:\n"
         f"'Good day, sir. This is LIRA, the Autonomous Crisis Intelligence Network. "
-        f"I am calling to inform you about a critical emergency that requires your attention.'\n\n"
+        f"I am calling to brief you on a critical incident.'\n\n"
 
         f"Then pause for 2 seconds. Then say:\n"
-        f"'We have detected a Level {severity} {inc_type} event. "
-        f"The incident is titled: {incident_title}. "
-        f"The affected area is located at coordinates {lat}, {lng}.'\n\n"
+        f"'We have detected a Level {severity} {inc_type} event: {incident_title}, located at coordinates {lat}, {lng}.'\n\n"
 
         f"Then pause for 2 seconds. Then say:\n"
-        f"'Our five AI agents — Scout, Analyst, Commander, Herald, and Vox — "
-        f"have already completed their analysis. We have identified the nearest NDRF units, "
-        f"hospitals, and shelters. An emergency response plan has been prepared and is ready for deployment.'\n\n"
+        f"'The weather condition is: temperature of {weather_temp} degrees Celsius, "
+        f"wind speed of {weather_wind} kilometers per hour, with a GDACS alert level of {gdacs_alert}.'\n\n"
 
         f"Then pause for 2 seconds. Then say:\n"
-        f"'We now need your authorization to proceed. You have two options:\n"
-        f"Press 1 or say Authorize, to approve and initiate the emergency deployment plan immediately.\n"
-        f"Press 2 or say Details, to receive a complete written briefing of this disaster via email, "
-        f"including all severity scores, verification sources, resource analysis, and coordinates.'\n\n"
+        f"'Our plan is to deploy {deployed_units} emergency units from {nearest_base}, "
+        f"which is {distance_km} kilometers away, and route citizens to the safe spot at {safe_spot}.'\n\n"
+
+        f"Then pause for 2 seconds. Then say:\n"
+        f"'Sir, do you authorize this deployment plan? Please say yes proceed, to authorize, "
+        f"or say details to receive a briefing via email.'\n\n"
 
         f"Then pause and WAIT for the manager's response. Do not speak again until they respond.\n\n"
 
-        f"If they press 1 or say 'authorize', 'approved', 'deploy', 'yes', or 'go ahead':\n"
+        f"If they press 1 or say 'authorize', 'approved', 'deploy', 'yes', 'go ahead', 'proceed', or 'yes proceed':\n"
         f"Say: 'Thank you, sir. Authorization confirmed. Emergency deployment is now active. "
         f"NDRF units and medical teams are being dispatched. You will receive a confirmation email shortly. "
         f"Thank you for your swift action. Goodbye.'\n\n"
@@ -178,7 +199,7 @@ async def trigger_dual_call(incident: dict, manager_phone: str, citizen_phone: s
         f"It will include all severity data, verification sources, resource positions, and recommended actions. "
         f"Please review and call us back or reply to the email to authorize deployment. Thank you. Goodbye.'\n\n"
 
-        f"If they ask a question, answer briefly and calmly using the incident data, then repeat the two options.\n"
+        f"If they ask a question, answer briefly and calmly using the incident data, then repeat the options.\n"
         f"If they decline, say: 'Understood, sir. We will keep the system on standby. If you change your mind, "
         f"please call back or use the LIRA dashboard. Goodbye.'"
     )
@@ -205,9 +226,9 @@ async def trigger_dual_call(incident: dict, manager_phone: str, citizen_phone: s
     vapi_url = "https://api.vapi.ai/call"
     headers = {"Authorization": f"Bearer {vapi_key}", "Content-Type": "application/json"}
 
-    twilio_phone = os.getenv("TWILIO_PHONE_NUMBER", "")
-    twilio_sid = os.getenv("TWILIO_ACCOUNT_SID", "")
-    twilio_token = os.getenv("TWILIO_AUTH_TOKEN", "")
+    twilio_phone = os.environ.get("TWILIO_PHONE_NUMBER")
+    twilio_sid = os.environ.get("TWILIO_ACCOUNT_SID")
+    twilio_token = os.environ.get("TWILIO_AUTH_TOKEN")
 
     phone_config = {}
     if twilio_phone and twilio_sid and twilio_token:
@@ -240,7 +261,13 @@ async def trigger_dual_call(incident: dict, manager_phone: str, citizen_phone: s
             },
             "firstMessage": (
                 f"Good day, sir. This is LIRA, the Autonomous Crisis Intelligence Network. "
-                f"I am calling to inform you about a critical Level {severity} {inc_type} emergency: {incident_title}."
+                f"I am calling to brief you on a critical incident. "
+                f"We have detected a Level {severity} {inc_type} event: {incident_title}, located at coordinates {lat}, {lng}. "
+                f"The weather condition is: temperature of {weather_temp} degrees Celsius, "
+                f"wind speed of {weather_wind} kilometers per hour, with a GDACS alert level of {gdacs_alert}. "
+                f"Our plan is to deploy {deployed_units} emergency units from {nearest_base}, "
+                f"which is {distance_km} kilometers away, and route citizens to the safe spot at {safe_spot}. "
+                f"Sir, do you authorize this plan? Please say: yes proceed, to authorize."
             ),
             "endCallMessage": "Thank you for your time. LIRA signing off. Stay safe.",
             "silenceTimeoutSeconds": 20,
@@ -292,14 +319,7 @@ async def trigger_dual_call(incident: dict, manager_phone: str, citizen_phone: s
             print(f"[Vox] Manager call: {mgr_status} | {mgr_body}")
             print(f"[Vox] Citizen call: {cit_status} | {cit_body}")
             
-            # If manager call succeeds, trigger NGO email dispatch
-            if mgr_status in (200, 201):
-                try:
-                    send_disaster_details_email(incident)
-                    print("[Vox] Disaster details email dispatched to manager/NGO.")
-                except Exception as email_err:
-                    print(f"[Vox] Email dispatch warning: {email_err}")
-            
+            # The emails will now ONLY be sent upon authorization in the Vapi callback webhook
             return {"status": "success", "manager": mgr_status, "citizen": cit_status}
         except Exception as e:
             print(f"[Vox CRITICAL ERROR] Pipeline execution failed: {e}")

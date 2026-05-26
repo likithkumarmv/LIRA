@@ -23,6 +23,8 @@ from routers.role import router as role_router
 from routers.load_test import router as load_test_router
 from routers.crisis import router as crisis_router
 from routers.telegram import router as telegram_router
+from routers.live_data import router as live_data_router
+
 
 from agents.scout import run_scout_cycle
 from agents.telegram_bot import run_telegram_bot
@@ -54,6 +56,7 @@ app.include_router(load_test_router, tags=["Load Test"])
 app.include_router(crisis_router, prefix="/crisis", tags=["Crisis Management AI"])
 app.include_router(crisis_router, tags=["Crisis Management AI Root"])
 app.include_router(telegram_router, prefix="/telegram", tags=["Telegram Gateway"])
+app.include_router(live_data_router, prefix="/api/live", tags=["live-data"])
 
 # 6. WebSocket Connection Manager
 class ConnectionManager:

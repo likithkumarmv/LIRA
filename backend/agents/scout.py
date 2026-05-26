@@ -181,7 +181,7 @@ async def process_owm(client: httpx.AsyncClient) -> int:
         ("Mumbai", 19.0760, 72.8777),
         ("Chennai", 13.0827, 80.2707),
         ("Kolkata", 22.5726, 88.3639),
-        ("Bengaluru", 12.9716, 77.5946),
+        ("Bengaluru", 12.8750, 77.6080),
         ("Hyderabad", 17.3850, 78.4867),
         ("Bhubaneswar", 20.2961, 85.8245),
         ("Ahmedabad", 23.0225, 72.5714)

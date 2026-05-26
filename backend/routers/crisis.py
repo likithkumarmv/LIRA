@@ -8,6 +8,9 @@ Implements the Central Crisis Management AI workflow:
 4. Citizen Routing (offline-ready nearest safe spot)
 5. Government Authorization (pause until explicit approval)
 """
+import os
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from fastapi import APIRouter, HTTPException, BackgroundTasks
 from math import radians, sin, cos, sqrt, atan2
@@ -263,6 +266,28 @@ async def authorize_deployment(incident_id: str, background_tasks: BackgroundTas
         # Trigger Automated NGO Email Broadcast
         background_tasks.add_task(send_ngo_email, incident)
 
+        # Trigger comprehensive disaster details email
+        try:
+            from agents.vox import send_disaster_details_email  # type: ignore
+            manager_email = os.getenv("DEMO_EMAIL", os.getenv("GMAIL_SENDER", ""))
+            if manager_email:
+                background_tasks.add_task(send_disaster_details_email, incident, manager_email)
+        except Exception as email_err:
+            print(f"[Authorize] Warning: Failed to queue disaster details email: {email_err}")
+
+        # Trigger Herald real SMS + WhatsApp broadcast
+        try:
+            from agents.herald import broadcast_safety_instructions  # type: ignore
+            inc_type = incident.get("type", "emergency")
+            severity = incident.get("severity_score", 5)
+            location_name = incident.get("title", "Unknown Location")
+            background_tasks.add_task(
+                broadcast_safety_instructions,
+                incident_id, inc_type, severity, location_name, "all"
+            )
+        except Exception as herald_err:
+            print(f"[Authorize] Warning: Failed to queue Herald broadcast: {herald_err}")
+
         return {
             "status": "AUTHORIZED",
             "incident_id": incident_id,
@@ -364,8 +389,8 @@ async def trigger_dual_pipeline(payload: DualPipelineRequest):
     """
     incident_id = payload.incident_id
     # Fetch citizen report tied to this incident
-    citizen_phone = payload.citizen_phone if payload.citizen_phone else "+916364540011" # Guaranteed fallback for Demo
-    manager_phone = payload.manager_phone if payload.manager_phone else "+919876543210" # Guaranteed fallback for Demo
+    citizen_phone = payload.citizen_phone if payload.citizen_phone else os.environ.get("RECIPIENT_PHONE_NUMBER")
+    manager_phone = payload.manager_phone if payload.manager_phone else os.environ.get("MANAGER_PHONE", os.environ.get("RECIPIENT_PHONE_NUMBER"))
     language_code = payload.language_code
     vapi_key = os.getenv("VAPI_API_KEY", "").strip()
 
@@ -408,7 +433,7 @@ async def trigger_dual_pipeline(payload: DualPipelineRequest):
         
         # We pass context via assistantOverrides as requested
         body = {
-            "phoneNumber": {"twilioPhoneNumber": os.getenv("TWILIO_PHONE_NUMBER", "+13612733928"), "twilioAccountSid": os.getenv("TWILIO_ACCOUNT_SID", ""), "twilioAuthToken": os.getenv("TWILIO_AUTH_TOKEN", "")},
+            "phoneNumber": {"twilioPhoneNumber": os.environ.get("TWILIO_PHONE_NUMBER"), "twilioAccountSid": os.environ.get("TWILIO_ACCOUNT_SID"), "twilioAuthToken": os.environ.get("TWILIO_AUTH_TOKEN")},
             "customer": {"number": citizen_phone},
             "assistantId": CITIZEN_ASSISTANT_ID,
             "assistantOverrides": {
@@ -444,7 +469,7 @@ async def trigger_dual_pipeline(payload: DualPipelineRequest):
         headers = {"Authorization": f"Bearer {vapi_key}", "Content-Type": "application/json"}
         
         body = {
-            "phoneNumber": {"twilioPhoneNumber": os.getenv("TWILIO_PHONE_NUMBER", "+13612733928"), "twilioAccountSid": os.getenv("TWILIO_ACCOUNT_SID", ""), "twilioAuthToken": os.getenv("TWILIO_AUTH_TOKEN", "")},
+            "phoneNumber": {"twilioPhoneNumber": os.environ.get("TWILIO_PHONE_NUMBER"), "twilioAccountSid": os.environ.get("TWILIO_ACCOUNT_SID"), "twilioAuthToken": os.environ.get("TWILIO_AUTH_TOKEN")},
             "customer": {"number": manager_phone},
             "assistantId": MANAGER_ASSISTANT_ID,
             "assistantOverrides": {
@@ -508,7 +533,7 @@ async def vapi_webhook(request: Request, background_tasks: BackgroundTasks):
             transcript = data.get("message", {}).get("transcript", "").lower()
             
             # Determine which action the manager chose
-            chose_authorize = any(kw in transcript for kw in ["approved", "deploy", "authorize", "yes", "go ahead", "press 1", "option 1", "initiate"])
+            chose_authorize = any(kw in transcript for kw in ["approved", "deploy", "authorize", "yes", "go ahead", "press 1", "option 1", "initiate", "proceed", "yes proceed"])
             chose_details = any(kw in transcript for kw in ["details", "email", "send details", "more information", "press 2", "option 2", "briefing"])
             
             # Fetch the most recent active incident
@@ -520,6 +545,14 @@ async def vapi_webhook(request: Request, background_tasks: BackgroundTasks):
                 
                 # Trigger NGO Email Broadcast
                 background_tasks.add_task(send_ngo_email, incident)
+                
+                # Trigger comprehensive disaster details email
+                try:
+                    from agents.vox import send_disaster_details_email  # type: ignore
+                    manager_email = os.getenv("DEMO_EMAIL", os.getenv("GMAIL_SENDER", ""))
+                    background_tasks.add_task(send_disaster_details_email, incident, manager_email)
+                except Exception as e:
+                    print(f"[Vapi Webhook] Warning: Failed to dispatch disaster details email: {e}")
                 
                 # Log authorization
                 try:

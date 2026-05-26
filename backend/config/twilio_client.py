@@ -13,8 +13,8 @@ def get_twilio_client() -> Client:
     """
     global _client
     if _client is None:
-        account_sid = os.getenv("TWILIO_ACCOUNT_SID")
-        auth_token = os.getenv("TWILIO_AUTH_TOKEN")
+        account_sid = os.environ.get("TWILIO_ACCOUNT_SID")
+        auth_token = os.environ.get("TWILIO_AUTH_TOKEN")
         if not account_sid or not auth_token:
             # Fallback for testing or missing credentials
             print("[Twilio Config Warning] TWILIO_ACCOUNT_SID or TWILIO_AUTH_TOKEN not found in .env")

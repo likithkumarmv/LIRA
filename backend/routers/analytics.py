@@ -71,7 +71,7 @@ DISTRICTS = [
     },
     {
         "name": "Karnataka (Bengaluru)",
-        "center": {"lat": 12.9716, "lng": 77.5946},
+        "center": {"lat": 12.8750, "lng": 77.6080},
     },
     {
         "name": "Andhra Pradesh (Visakhapatnam)",

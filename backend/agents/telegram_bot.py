@@ -252,8 +252,8 @@ async def handle_callback_query(query: dict):
             res = supabase.table("citizen_reports").select("*").eq("reporter_phone", str(chat_id)).order("created_at", desc=True).limit(1).execute()
             citizen_phone = None
             report_text = "a disaster emergency"
-            report_lat = 12.9716
-            report_lng = 77.5946
+            report_lat = 12.8750
+            report_lng = 77.6080
             
             if res.data:
                 stored_phone = res.data[0].get("reporter_phone")
@@ -324,9 +324,9 @@ async def handle_callback_query(query: dict):
 
                 body = {
                     "phoneNumber": {
-                        "twilioPhoneNumber": os.getenv("TWILIO_PHONE_NUMBER", "+13612733928"),
-                        "twilioAccountSid": os.getenv("TWILIO_ACCOUNT_SID", ""),
-                        "twilioAuthToken": os.getenv("TWILIO_AUTH_TOKEN", "")
+                        "twilioPhoneNumber": os.environ.get("TWILIO_PHONE_NUMBER"),
+                        "twilioAccountSid": os.environ.get("TWILIO_ACCOUNT_SID"),
+                        "twilioAuthToken": os.environ.get("TWILIO_AUTH_TOKEN")
                     },
                     "customer": {"number": citizen_phone},
                     "assistant": {
@@ -458,10 +458,10 @@ async def run_telegram_bot():
                     print(f"[Telegram Bot] Inbound from @{username}: '{text[:60]}...' | Location: ({lat}, {lng})")
 
                     # Default coordinates (Bengaluru) if no location shared
-                    report_lat = lat or 12.9716
-                    report_lng = lng or 77.5946
+                    report_lat = lat or 12.8750
+                    report_lng = lng or 77.6080
 
-                    # ── STEP 1: Send processing status ──
+                    # ── STEP 1: Send processing status & Save to Supabase immediately ──
                     processing_msgs = {
                         "en": "⏳ LIRA is processing your report through the AI verification pipeline...",
                         "hi": "⏳ लीरा AI सत्यापन पाइपलाइन के माध्यम से आपकी रिपोर्ट को संसाधित कर रहा है...",

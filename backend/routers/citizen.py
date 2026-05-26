@@ -157,8 +157,8 @@ async def send_status_sms(phone: str, background_tasks: BackgroundTasks):
         background_tasks.add_task(
             client.messages.create,
             body=message,
-            from_=os.getenv("TWILIO_FROM_NUMBER"),
-            to=phone
+            from_=os.environ.get("TWILIO_PHONE_NUMBER"),
+            to=os.environ.get("RECIPIENT_PHONE_NUMBER")
         )
         return {"status": "sms queued"}
     except Exception as e:

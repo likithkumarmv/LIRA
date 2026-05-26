@@ -34,7 +34,7 @@ def haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> fl
 # =====================================================================
 # 1. SCOUT AGENT MODULE
 # =====================================================================
-async def scout_agent_task(lat: float, lng: float, description: str) -> Dict[str, Any]:
+async def scout_agent_task(incident_id: str, lat: float, lng: float, description: str) -> Dict[str, Any]:
     """
     Pulls mock API data simulating live weather inputs and GDACS alerts
     to contextualize the ingested SOS report.
@@ -69,6 +69,7 @@ async def scout_agent_task(lat: float, lng: float, description: str) -> Dict[str
         supabase.table("agent_logs").insert({
             "agent_name": "Scout",
             "action_text": log_text,
+            "incident_id": incident_id,
             "metadata": {
                 "weather": mock_weather,
                 "gdacs": mock_gdacs_match,
@@ -87,7 +88,7 @@ async def scout_agent_task(lat: float, lng: float, description: str) -> Dict[str
 # =====================================================================
 # 2. ANALYST AGENT MODULE
 # =====================================================================
-async def analyst_agent_task(description: str, scout_data: Dict[str, Any]) -> Dict[str, Any]:
+async def analyst_agent_task(incident_id: str, description: str, scout_data: Dict[str, Any]) -> Dict[str, Any]:
     """
     Simulates Google Gemini API call with high-speed structured JSON output
     to score text parameters, evaluate crisis severity, and catch fake reports.
@@ -130,6 +131,7 @@ async def analyst_agent_task(description: str, scout_data: Dict[str, Any]) -> Di
         supabase.table("agent_logs").insert({
             "agent_name": "Analyst",
             "action_text": log_text,
+            "incident_id": incident_id,
             "metadata": analyst_result
         }).execute()
     except Exception as e:
@@ -154,6 +156,8 @@ async def commander_agent_task(incident_id: str, lat: float, lng: float, severit
     deployed = []
     nearest_resource_name = "Unknown Base"
     nearest_dist = float("inf")
+    nearest_resource_item = None
+    nearest_id = None
     
     try:
         # Fetch resource items
@@ -170,12 +174,17 @@ async def commander_agent_task(incident_id: str, lat: float, lng: float, severit
                     nearest_dist = dist
                     nearest_resource_name = r.get("name", "Unknown Base")
                     nearest_id = r.get("id")
+                    nearest_resource_item = r
                     
         # Update resource deployment state in database
-        if nearest_dist != float("inf"):
+        deployed_count = 0
+        if nearest_dist != float("inf") and nearest_resource_item is not None:
+            original_avail = nearest_resource_item.get("available", 10)
+            deployed_count = max(1, int(original_avail * 0.2))
+            new_avail = max(0, original_avail - deployed_count)
             supabase.table("resources").update({
                 "is_deployed": True,
-                "available": max(0, int(res.data[0].get("available", 10) * 0.8)) # Deploy 20%
+                "available": new_avail
             }).eq("id", nearest_id).execute()
             deployed.append(nearest_resource_name)
             
@@ -192,7 +201,8 @@ async def commander_agent_task(incident_id: str, lat: float, lng: float, severit
             "metadata": {
                 "nearest_resource": nearest_resource_name,
                 "distance_km": round(nearest_dist, 2) if nearest_dist != float("inf") else 999.9,
-                "severity": severity_score
+                "severity": severity_score,
+                "deployed_count": deployed_count
             }
         }).execute()
     except Exception as e:
@@ -202,6 +212,7 @@ async def commander_agent_task(incident_id: str, lat: float, lng: float, severit
         "nearest_resource": nearest_resource_name,
         "distance_km": nearest_dist,
         "deployed_units": deployed,
+        "deployed_count": deployed_count,
         "log": log_text
     }
 
@@ -227,8 +238,8 @@ async def herald_agent_task(incident_id: str, description: str) -> Dict[str, Any
     
     # Twilio data payload preparation
     twilio_payload = {
-        "from": os.getenv("TWILIO_PHONE_NUMBER", "+13612733928"),
-        "to": os.getenv("DEMO_PHONE_NUMBER", "+919876543210"),
+        "from": os.environ.get("TWILIO_PHONE_NUMBER"),
+        "to": os.environ.get("RECIPIENT_PHONE_NUMBER"),
         "body": translations["en"],
         "whatsapp_body": f"🚨 *LIRA EMERGENCY*\n{translations['en']}\n\nLanguage options: hi, kn, ta, bn."
     }
@@ -257,7 +268,15 @@ async def herald_agent_task(incident_id: str, description: str) -> Dict[str, Any
 # =====================================================================
 # 5. VOX AGENT MODULE (Real Dual-Call Integration)
 # =====================================================================
-async def vox_agent_task(incident_id: str, severity: int, lat: float = 0, lng: float = 0, description: str = "") -> Dict[str, Any]:
+async def vox_agent_task(
+    incident_id: str,
+    severity: int,
+    lat: float = 0,
+    lng: float = 0,
+    description: str = "",
+    scout_data: Dict[str, Any] = None,
+    commander_data: Dict[str, Any] = None
+) -> Dict[str, Any]:
     """
     Triggers real outbound Vapi dual-calls to Manager and Citizen.
     Manager gets Press 1 (Authorize) / Press 2 (Details) options.
@@ -266,8 +285,8 @@ async def vox_agent_task(incident_id: str, severity: int, lat: float = 0, lng: f
     """
     print("[Vox Agent] Launching Vapi VoIP outbound dials...")
     
-    manager_phone = os.getenv("MANAGER_PHONE", os.getenv("DEMO_PHONE_NUMBER", "+916364540011"))
-    citizen_phone = os.getenv("DEMO_PHONE_NUMBER", "+916364540011")
+    manager_phone = os.environ.get("MANAGER_PHONE", os.environ.get("RECIPIENT_PHONE_NUMBER"))
+    citizen_phone = os.environ.get("RECIPIENT_PHONE_NUMBER")
     vapi_call_status = "initialized"
     call_result = {}
     
@@ -293,7 +312,7 @@ async def vox_agent_task(incident_id: str, severity: int, lat: float = 0, lng: f
             except Exception:
                 pass
         
-        call_result = await trigger_dual_call(incident_data, manager_phone, citizen_phone)
+        call_result = await trigger_dual_call(incident_data, manager_phone, citizen_phone, scout_data, commander_data)
         vapi_call_status = call_result.get("status", "triggered")
         print(f"[Vox Agent] Dual-call result: {vapi_call_status}")
         
@@ -375,63 +394,73 @@ class CooperativeAgentPipeline:
     @staticmethod
     async def run(lat: float, lng: float, description: str) -> Dict[str, Any]:
         """
-        Runs the 5 cooperative agents with optimized async scheduling.
-        - Stage 1 & 2 run sequentially (Scout feeds Analyst).
-        - If Analyst validates, Stages 3, 4, and 5 run in parallel using asyncio.gather().
+        Runs the 5 cooperative agents with optimized sequential scheduling.
+        - Creates the incident record FIRST so it is seen immediately on the dashboard.
+        - Runs Scout, Analyst, Commander, Herald, and Vox sequentially with pacing delays.
         """
         start_time = datetime.now(timezone.utc)
         
-        # 1. Scout Ingestion
-        scout_result = await scout_agent_task(lat, lng, description)
-        
-        # 2. Analyst verification & scoring
-        analyst_result = await analyst_agent_task(description, scout_result)
-        
-        # Create incident record in DB
+        # Create incident record in DB immediately so it is seen on dashboard
         incident_id = None
-        severity = analyst_result["severity_score"]
-        is_fake = analyst_result["is_fake"]
-        nlp_label = analyst_result["nlp_label"]
-        
         try:
             inc_res = supabase.table("incidents").insert({
                 "title": f"Report: {description[:40]}...",
-                "type": analyst_result.get("incident_type", "storm"),
+                "type": "emergency",
                 "description": description,
-                "severity_score": severity,
+                "severity_score": 5, # default initial severity
                 "lat": lat,
                 "lng": lng,
                 "location": f"POINT({lng} {lat})",
-                "nlp_label": nlp_label,
+                "verification_label": "UNVERIFIED",
                 "status": "active"
             }).execute()
             if inc_res.data:
                 incident_id = inc_res.data[0]["id"]
         except Exception as e:
-            print(f"[Pipeline Orchestrator] Database incident insertion failed: {e}")
+            print(f"[Pipeline Orchestrator] Database initial incident insertion failed: {e}")
             
-        # Parallel Execution Phase: If verified, run Commander, Herald, and Vox concurrently
+        # 1. Scout Ingestion
+        scout_result = await scout_agent_task(incident_id, lat, lng, description)
+        await asyncio.sleep(2.5)
+        
+        # 2. Analyst verification & scoring
+        analyst_result = await analyst_agent_task(incident_id, description, scout_result)
+        await asyncio.sleep(2.5)
+        
+        # Update incident record in DB with Analyst results
+        severity = analyst_result["severity_score"]
+        is_fake = analyst_result["is_fake"]
+        nlp_label = analyst_result["nlp_label"]
+        
+        if incident_id:
+            try:
+                supabase.table("incidents").update({
+                    "severity_score": severity,
+                    "is_fake": is_fake,
+                    "verification_confidence": analyst_result.get("verification_confidence"),
+                    "verification_label": nlp_label,
+                    "verification_reason": analyst_result.get("reasoning"),
+                    "weather_match": analyst_result.get("weather_match"),
+                    "cross_source_count": analyst_result.get("cross_source_count")
+                }).eq("id", incident_id).execute()
+            except Exception as e:
+                print(f"[Pipeline Orchestrator] Database incident update failed: {e}")
+                
         commander_result = {}
         herald_result = {}
         vox_result = {}
         
         if not is_fake and incident_id:
-            print("[Pipeline Orchestrator] Report verified. Spawning parallel dispatchers...")
-            # Run stages 3, 4, 5 concurrently using asyncio.gather
-            tasks = [
-                commander_agent_task(incident_id, lat, lng, severity),
-                herald_agent_task(incident_id, description),
-                vox_agent_task(incident_id, severity, lat, lng, description)
-            ]
-            results = await asyncio.gather(*tasks, return_exceptions=True)
+            # 3. Commander
+            commander_result = await commander_agent_task(incident_id, lat, lng, severity)
+            await asyncio.sleep(2.5)
             
-            # Map gather results
-            if not isinstance(results[0], Exception):
-                commander_result = results[0]
-            if not isinstance(results[1], Exception):
-                herald_result = results[1]
-            if not isinstance(results[2], Exception):
-                vox_result = results[2]
+            # 4. Herald
+            herald_result = await herald_agent_task(incident_id, description)
+            await asyncio.sleep(2.5)
+            
+            # 5. Vox
+            vox_result = await vox_agent_task(incident_id, severity, lat, lng, description, scout_result, commander_result)
                 
         agent_discussion = ""
         if not is_fake:

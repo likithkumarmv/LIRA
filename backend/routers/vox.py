@@ -14,7 +14,7 @@ class AuthorizeRequest(BaseModel):
     citizen_phone: str = "+1234567890" # Fallback if not provided
 
 
-async def _trigger_dual_call(incident: dict, manager_phone: str, citizen_phone: str):
+async def _trigger_dual_call(incident: dict, manager_phone: str, citizen_phone: str, scout_data: dict = None, commander_data: dict = None):
     """
     Triggers concurrent Dual-Call Vapi.ai pipeline.
     1. Manager Call: Slow, clear briefing with DTMF options (Press 1 / Press 2).
@@ -44,6 +44,29 @@ async def _trigger_dual_call(incident: dict, manager_phone: str, citizen_phone: 
     lat = incident.get('lat', 'N/A')
     lng = incident.get('lng', 'N/A')
 
+    # Extract weather condition metrics
+    weather_temp = "26.5"
+    weather_wind = "45.2"
+    gdacs_alert = "RED"
+    if scout_data and "weather" in scout_data:
+        weather_temp = str(scout_data["weather"].get("temp_celsius", "26.5"))
+        weather_wind = str(scout_data["weather"].get("wind_speed_kmh", "45.2"))
+        gdacs_alert = scout_data.get("gdacs", {}).get("alert_level", "RED")
+
+    # Extract commander plan metrics
+    nearest_base = "Unknown Base"
+    distance_km = "0.0"
+    deployed_units = "0"
+    safe_spot = "the nearest shelter"
+    if commander_data:
+        nearest_base = commander_data.get("nearest_resource", "Unknown Base")
+        dist = commander_data.get("distance_km")
+        distance_km = f"{dist:.1f}" if dist is not None else "0.0"
+        deployed_units = str(commander_data.get("deployed_count", 0))
+        safe_spot = commander_data.get("nearest_resource", "the nearest shelter")
+
+    # MANAGER PROMPT — Slow, clear, structured with two DTMF options
+    # ──────────────────────────────────────────────────────────────────────
     manager_prompt = (
         f"You are the LIRA Emergency Coordinator AI. You are calling a government disaster manager. "
         f"Speak SLOWLY, clearly, and calmly. Pause between sentences. Do NOT rush. "
@@ -59,22 +82,22 @@ async def _trigger_dual_call(incident: dict, manager_phone: str, citizen_phone: 
         
         f"Start the call by saying exactly:\n"
         f"'Good day, sir. This is LIRA, the Autonomous Crisis Intelligence Network. "
-        f"I am calling to inform you about a critical emergency that requires your attention.'\n\n"
+        f"I am calling to brief you on a critical incident.'\n\n"
         f"Then pause for 2 seconds. Then say:\n"
-        f"'We have detected a Level {severity} {inc_type} event. "
-        f"The incident is titled: {incident_title}. "
-        f"The affected area is located at coordinates {lat}, {lng}.'\n\n"
+        f"'We have detected a Level {severity} {inc_type} event: {incident_title}, located at coordinates {lat}, {lng}.'\n\n"
         f"Then pause for 2 seconds. Then say:\n"
-        f"'Our five AI agents have already completed their analysis. We have identified the nearest NDRF units, "
-        f"hospitals, and shelters. An emergency response plan has been prepared and is ready for deployment.'\n\n"
+        f"'The weather condition is: temperature of {weather_temp} degrees Celsius, "
+        f"wind speed of {weather_wind} kilometers per hour, with a GDACS alert level of {gdacs_alert}.'\n\n"
         f"Then pause for 2 seconds. Then say:\n"
-        f"'We now need your authorization to proceed. You have two options:\n"
-        f"Press 1 or say Authorize, to approve and initiate the emergency deployment plan immediately.\n"
-        f"Press 2 or say Details, to receive a complete written briefing of this disaster via email.'\n\n"
-        f"Then pause and WAIT for the manager's response.\n\n"
-        f"If they press 1 or say authorize/approved/deploy/yes:\n"
+        f"'Our plan is to deploy {deployed_units} emergency units from {nearest_base}, "
+        f"which is {distance_km} kilometers away, and route citizens to the safe spot at {safe_spot}.'\n\n"
+        f"Then pause for 2 seconds. Then say:\n"
+        f"'Sir, do you authorize this deployment plan? Please say yes proceed, to authorize, "
+        f"or say details to receive a briefing via email.'\n\n"
+        f"Then pause and WAIT for the manager's response. Do not speak again until they respond.\n\n"
+        f"If they press 1 or say 'authorize', 'approved', 'deploy', 'yes', 'go ahead', 'proceed', or 'yes proceed':\n"
         f"Say: 'Thank you, sir. Authorization confirmed. Emergency deployment is now active. Goodbye.'\n\n"
-        f"If they press 2 or say details/email:\n"
+        f"If they press 2 or say 'details', 'email', 'send details', or 'more information':\n"
         f"Say: 'Understood, sir. Sending comprehensive disaster briefing to your email now. Goodbye.' AND YOU MUST CALL the send_disaster_briefing tool.\n\n"
         f"If they ask a question, answer briefly using the incident data, then repeat the two options."
     )
@@ -138,7 +161,13 @@ async def _trigger_dual_call(incident: dict, manager_phone: str, citizen_phone: 
             },
             "firstMessage": (
                 f"Good day, sir. This is LIRA, the Autonomous Crisis Intelligence Network. "
-                f"I am calling about a critical Level {severity} {inc_type} emergency: {incident_title}."
+                f"I am calling to brief you on a critical incident. "
+                f"We have detected a Level {severity} {inc_type} event: {incident_title}, located at coordinates {lat}, {lng}. "
+                f"The weather condition is: temperature of {weather_temp} degrees Celsius, "
+                f"wind speed of {weather_wind} kilometers per hour, with a GDACS alert level of {gdacs_alert}. "
+                f"Our plan is to deploy {deployed_units} emergency units from {nearest_base}, "
+                f"which is {distance_km} kilometers away, and route citizens to the safe spot at {safe_spot}. "
+                f"Sir, do you authorize this plan? Please say: yes proceed, to authorize."
             ),
             "silenceTimeoutSeconds": 20,
             "maxDurationSeconds": 180,

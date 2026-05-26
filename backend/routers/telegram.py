@@ -5,6 +5,9 @@ Serves the frontend Telegram Inbound Stream panel with recent messages.
 Handles webhook-based Telegram updates with Gemini-powered AI chat,
 language switching, and callback buttons for voice calls and maps.
 """
+import os
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import json
 import httpx
@@ -185,7 +188,7 @@ async def process_telegram_update(update: dict):
                     report = res.data[0]
                     citizen_phone = report.get("reporter_phone")
                     if not citizen_phone:
-                        citizen_phone = os.getenv("DEMO_PHONE_NUMBER", "+916364540011")
+                        citizen_phone = os.environ.get("RECIPIENT_PHONE_NUMBER")
                         
                     if citizen_phone:
                         vapi_key = os.getenv("VAPI_API_KEY", "")
@@ -193,9 +196,9 @@ async def process_telegram_update(update: dict):
                             # Use Twilio credentials if available, else default
                             body = {
                                 "phoneNumber": {
-                                    "twilioPhoneNumber": os.getenv("TWILIO_PHONE_NUMBER", "+13612733928"),
-                                    "twilioAccountSid": os.getenv("TWILIO_ACCOUNT_SID", ""),
-                                    "twilioAuthToken": os.getenv("TWILIO_AUTH_TOKEN", "")
+                                    "twilioPhoneNumber": os.environ.get("TWILIO_PHONE_NUMBER"),
+                                    "twilioAccountSid": os.environ.get("TWILIO_ACCOUNT_SID"),
+                                    "twilioAuthToken": os.environ.get("TWILIO_AUTH_TOKEN")
                                 },
                                 "customer": {"number": citizen_phone},
                                 "assistantId": os.getenv("VAPI_CITIZEN_ASSISTANT_ID", "09c648d8-0fe6-4fa6-b47f-609381b6bca8")
