@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Registration')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: publicHeader}"></header>
+<main class="container" style="max-width:540px;">
+    <div class="card">
+        <h2>Create Student Account</h2>
+        <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+        <form th:action="@{/register}" th:object="${registerRequest}" method="post">
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input id="fullName" th:field="*{fullName}" type="text" class="form-control" required>
+                <small style="color:#991B1B;" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small>
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input id="email" th:field="*{email}" type="email" class="form-control" required>
+                <small style="color:#991B1B;" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+            </div>
+            <div class="form-group">
+                <label for="password">Password (min 8 characters)</label>
+                <input id="password" th:field="*{password}" type="password" class="form-control" required>
+                <small style="color:#991B1B;" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small>
+            </div>
+            <div class="form-group">
+                <label style="font-weight:400;">
+                    <input type="checkbox" th:field="*{consentAccepted}" required>
+                    I accept the LiRa Privacy Notice and consent to processing my academic records.
+                </label>
+                <small style="color:#991B1B;" th:if="${#fields.hasErrors('consentAccepted')}" th:errors="*{consentAccepted}"></small>
+            </div>
+            <div class="form-group">
+                <label style="font-weight:400;">
+                    <input type="checkbox" th:field="*{aiConsentAccepted}">
+                    Allow Gemini Assistant to explain my LiRa recommendations (optional, minimized data only).
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

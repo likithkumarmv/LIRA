@@ -1,0 +1,20 @@
+# Netlify configuration for LiRa
+# Netlify cannot run a Java 21 / Spring Boot JVM directly, so this proxies
+# all requests to your hosted Java backend (Render, Railway, Fly.io, or Cloud Run).
+# Replace https://YOUR-LIRA-JAVA-BACKEND.onrender.com with your live Java backend URL.
+
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/*"
+  to = "https://YOUR-LIRA-JAVA-BACKEND.onrender.com/:splat"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

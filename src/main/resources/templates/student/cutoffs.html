@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cutoff Analysis')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Historical Cutoff Analysis</h1>
+        <div class="alert alert-warn">
+            LiRa compares only compatible admission routes, categories, rounds, and score/rank types. Historical cutoffs are for reference only and do not guarantee admission.
+        </div>
+
+        <div class="card">
+            <h3>Compatible Comparisons for Your Profile</h3>
+            <p th:if="${#lists.isEmpty(comparisons)}" style="color:#52606D;">No comparable historical cutoffs matched your confirmed academic scale and category yet.</p>
+            <table th:if="${!#lists.isEmpty(comparisons)}">
+                <thead>
+                    <tr><th>College &amp; Course</th><th>Year / Round</th><th>Category</th><th>Type</th><th>Cutoff</th><th>Your Value</th><th>Status</th><th>Source</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="c : ${comparisons}">
+                        <td><strong th:text="${c.collegeName}"></strong><br><span th:text="${c.courseName}"></span></td>
+                        <td th:text="${c.cutoffYear} + ' / ' + ${c.roundName}"></td>
+                        <td th:text="${c.categoryQuota}"></td>
+                        <td th:text="${c.scoreType}"></td>
+                        <td th:text="${c.cutoffValue}"></td>
+                        <td th:text="${c.studentValue}"></td>
+                        <td><span class="badge badge-info" th:text="${c.comparisonResult.label}"></span></td>
+                        <td th:text="${c.sourceReference}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>Active Historical Cutoff Dataset</h3>
+            <table>
+                <thead><tr><th>Year</th><th>Authority</th><th>Round</th><th>College</th><th>Course</th><th>Category</th><th>Score Type</th><th>Cutoff</th><th>Source</th></tr></thead>
+                <tbody>
+                    <tr th:each="r : ${allCutoffs}">
+                        <td th:text="${r.cutoffYear}"></td>
+                        <td th:text="${r.admissionAuthority}"></td>
+                        <td th:text="${r.roundName}"></td>
+                        <td th:text="${r.college.name}"></td>
+                        <td th:text="${r.course.name}"></td>
+                        <td th:text="${r.categoryQuota}"></td>
+                        <td th:text="${r.scoreType}"></td>
+                        <td th:text="${r.cutoffValue}"></td>
+                        <td th:text="${r.sourceReference}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registration & Tracking')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Guided Registration &amp; Application Tracking</h1>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="card" th:if="${#lists.isEmpty(applications)}">
+            <p>No active registration checklists yet. Start one from <a th:href="@{/student/shortlist}">My Shortlist</a>.</p>
+        </div>
+
+        <div class="card" th:each="app : ${applications}">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                <div>
+                    <h3 style="margin-bottom:4px;" th:text="${app.course.college.name} + ' — ' + ${app.course.name}"></h3>
+                    <span class="badge badge-info" th:text="${app.status}">DRAFT</span>
+                    <span style="margin-left:10px;font-size:0.9rem;color:#52606D;" th:text="${app.completionPercentage} + '% checklist complete'"></span>
+                </div>
+                <a th:href="${app.officialPortalUrl}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Open Official Portal &rarr;</a>
+            </div>
+
+            <table style="margin-top:14px;">
+                <thead><tr><th>Checklist Task</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr th:each="t : ${app.tasks}">
+                        <td><strong th:text="${t.title}"></strong><br><small style="color:#52606D;" th:text="${t.description}"></small></td>
+                        <td th:text="${t.dueDate}"></td>
+                        <td><span class="badge" th:classappend="${t.completed} ? 'badge-success' : 'badge-warn'" th:text="${t.completed} ? 'Completed' : 'Pending'"></span></td>
+                        <td>
+                            <form th:if="${!t.completed}" th:action="@{/student/registrations/{appId}/tasks/{taskId}/complete(appId=${app.id},taskId=${t.id})}" method="post" style="margin:0;">
+                                <button type="submit" class="btn btn-primary btn-sm">Mark Complete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div th:if="${!app.studentConfirmedSubmission}" style="margin-top:16px;padding-top:14px;border-top:1px solid #D9E2EC;">
+                <form th:action="@{/student/registrations/{appId}/confirm(appId=${app.id})}" method="post">
+                    <label style="display:block;margin-bottom:8px;">
+                        <input type="checkbox" name="explicitConfirmation" value="true" required>
+                        I explicitly confirm that I have reviewed all details and completed submission via the official admission portal.
+                    </label>
+                    <button type="submit" class="btn btn-accent btn-sm">Confirm Final Submission</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

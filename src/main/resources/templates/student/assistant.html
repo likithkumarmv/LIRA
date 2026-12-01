@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('LiRa Assistant')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>LiRa Assistant (Gemini-Backed)</h1>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="alert alert-info">
+            LiRa Assistant explains your verified recommendations and admission steps using minimized context. It never calculates official eligibility or cutoffs.
+        </div>
+
+        <div class="card">
+            <form th:action="@{/student/assistant/ask}" method="post">
+                <div class="form-group">
+                    <label for="question">Ask about your recommendations, missing documents, or registration steps</label>
+                    <textarea id="question" name="question" class="form-control" rows="3" required placeholder="e.g., Why was RVCE Computer Science recommended for me?"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Ask LiRa Assistant</button>
+            </form>
+        </div>
+
+        <div class="card" th:if="${conversation != null}">
+            <h3>Conversation History</h3>
+            <div th:each="m : ${conversation.messages}" style="padding:10px 12px;margin-bottom:8px;border-radius:6px;border:1px solid #D9E2EC;"
+                 th:styleappend="${m.sender == 'USER'} ? 'background:#F0F4F8;' : 'background:#FFFFFF;'">
+                <strong th:text="${m.sender}">SENDER</strong>
+                <p style="margin:6px 0 0;white-space:pre-line;" th:text="${m.content}"></p>
+            </div>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

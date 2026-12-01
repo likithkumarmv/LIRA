@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Help & Privacy')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: publicHeader}"></header>
+<main class="container">
+    <div class="card">
+        <h2>Help &amp; Privacy Notice</h2>
+        <p>LiRa collects only the academic, contact, and document information required for your selected admission workflows. Documents are stored privately and accessible only to you.</p>
+        <p>For demo access, seeded accounts are available:</p>
+        <ul>
+            <li><strong>Student:</strong> <code>student@lira.edu</code> / <code>Student@123</code></li>
+            <li><strong>Admin:</strong> <code>admin@lira.edu</code> / <code>Admin@123</code></li>
+            <li><strong>Counsellor:</strong> <code>counsellor@lira.edu</code> / <code>Counsellor@123</code></li>
+        </ul>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

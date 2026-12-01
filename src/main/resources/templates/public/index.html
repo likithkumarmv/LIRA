@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('College Guidance & Registration')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: publicHeader}"></header>
+
+<section class="hero">
+    <div class="hero-inner">
+        <div>
+            <h1>Evidence-based college &amp; course guidance, built for clarity.</h1>
+            <p>
+                LiRa brings your academic records, verified documents, structured domain assessments,
+                historical cutoff comparisons, and guided registration checklists into one transparent Java platform.
+            </p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <a th:href="@{/register}" class="btn btn-primary">Get Started as a Student</a>
+                <a th:href="@{/how-it-works}" class="btn btn-secondary">How LiRa Works</a>
+            </div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+            <h3>The Guided LiRa Journey</h3>
+            <ol style="padding-left:18px;margin:0;color:#52606D;">
+                <li>Create your profile &amp; confirm academic marks</li>
+                <li>Upload marks cards &amp; certificates privately</li>
+                <li>Complete the structured domain assessment</li>
+                <li>Review explainable recommendations &amp; historical cutoffs</li>
+                <li>Shortlist colleges &amp; track registration checklists</li>
+            </ol>
+        </div>
+    </div>
+</section>
+
+<main class="container">
+    <div class="grid-3">
+        <div class="card">
+            <h3>Transparent Ruleset</h3>
+            <p>Eligibility, strength alignment, historical cutoff comparisons, and personal preferences are shown separately — never hidden inside an opaque score.</p>
+        </div>
+        <div class="card">
+            <h3>Historical Cutoff Context</h3>
+            <p>Compare only compatible admission routes, categories, rounds, and score/rank types with explicit year and source labels.</p>
+        </div>
+        <div class="card">
+            <h3>Grounded Gemini Assistant</h3>
+            <p>Ask plain-language questions about your LiRa recommendations and next steps. Gemini explains verified data without overriding rules.</p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

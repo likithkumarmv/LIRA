@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Take Assessment')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1 th:text="${assessment.title}">Assessment</h1>
+        <form th:action="@{/student/assessment/attempts/{id}/submit(id=${attempt.id})}" method="post">
+            <div class="card" th:each="q, stat : ${assessment.questions}">
+                <div style="font-size:0.82rem;color:#4A607A;font-weight:600;margin-bottom:6px;">
+                    Question <span th:text="${stat.count}">1</span> &bull; <span th:text="${q.sectionName}">Section</span>
+                </div>
+                <p style="font-weight:600;" th:text="${q.prompt}"></p>
+                <div>
+                    <label style="display:block;margin-bottom:6px;"><input type="radio" th:name="'q_' + ${q.id}" value="A" required> <span th:text="${q.optionA}"></span></label>
+                    <label style="display:block;margin-bottom:6px;"><input type="radio" th:name="'q_' + ${q.id}" value="B"> <span th:text="${q.optionB}"></span></label>
+                    <label style="display:block;margin-bottom:6px;"><input type="radio" th:name="'q_' + ${q.id}" value="C"> <span th:text="${q.optionC}"></span></label>
+                    <label style="display:block;"><input type="radio" th:name="'q_' + ${q.id}" value="D"> <span th:text="${q.optionD}"></span></label>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Assessment</button>
+        </form>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

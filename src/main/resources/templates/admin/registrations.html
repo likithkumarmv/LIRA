@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registration Management')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Registration Applications</h1>
+        <div class="card">
+            <table>
+                <thead><tr><th>Student</th><th>College &amp; Course</th><th>Status</th><th>Checklist</th><th>Student Confirmed</th></tr></thead>
+                <tbody>
+                    <tr th:each="a : ${applications}">
+                        <td th:text="${a.student.user.fullName}"></td>
+                        <td th:text="${a.course.college.name} + ' — ' + ${a.course.name}"></td>
+                        <td th:text="${a.status}"></td>
+                        <td th:text="${a.completionPercentage} + '%'"></td>
+                        <td th:text="${a.studentConfirmedSubmission}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

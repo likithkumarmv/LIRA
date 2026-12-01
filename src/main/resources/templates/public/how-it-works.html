@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('How LiRa Works')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: publicHeader}"></header>
+<main class="container">
+    <div class="card">
+        <h2>How LiRa Works</h2>
+        <ol>
+            <li><strong>Profile &amp; Academic Confirmation:</strong> Enter your education history and confirm subject-wise marks. Missing data is never treated as zero.</li>
+            <li><strong>Private Document Storage:</strong> Upload marks cards and certificates to private storage with strict MIME/size validation.</li>
+            <li><strong>Deterministic Assessment:</strong> Complete configurable domain assessments to identify strengths and practice areas.</li>
+            <li><strong>Explainable Recommendations:</strong> Review Eligibility, Suitability, and Historical Cutoff Comparisons side-by-side.</li>
+            <li><strong>Guided Registration:</strong> Shortlist preferred colleges and follow step-by-step checklists to official admission portals.</li>
+        </ol>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

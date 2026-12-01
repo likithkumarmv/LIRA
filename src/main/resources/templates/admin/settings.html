@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('System Settings')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>System Settings</h1>
+        <div class="card">
+            <h3>Platform Architecture</h3>
+            <ul>
+                <li><strong>Runtime:</strong> Java 21 + Spring Boot + Thymeleaf (zero client-side JS application logic)</li>
+                <li><strong>Database &amp; Storage:</strong> Supabase PostgreSQL &amp; Private Storage (local H2 fallback for dev)</li>
+                <li><strong>AI Integration:</strong> Server-side Gemini API with minimized context and deterministic fallback</li>
+                <li><strong>OpenAPI Docs:</strong> <a th:href="@{/swagger-ui.html}">/swagger-ui.html</a></li>
+            </ul>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

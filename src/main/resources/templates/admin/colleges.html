@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('College Management')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>College Management</h1>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="card">
+            <h3>Add College</h3>
+            <form th:action="@{/admin/colleges}" method="post">
+                <div class="grid-3">
+                    <div class="form-group"><label>Code</label><input name="code" class="form-control" required></div>
+                    <div class="form-group"><label>Name</label><input name="name" class="form-control" required></div>
+                    <div class="form-group"><label>City</label><input name="city" class="form-control" required></div>
+                    <div class="form-group"><label>State</label><input name="state" class="form-control" required></div>
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select name="institutionType" class="form-control">
+                            <option th:each="t : ${institutionTypes}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Admission Authority</label><input name="admissionAuthority" class="form-control" required></div>
+                </div>
+                <div class="form-group"><label>Official Website</label><input name="officialWebsite" class="form-control" required></div>
+                <button type="submit" class="btn btn-primary">Add College</button>
+            </form>
+        </div>
+        <div class="card">
+            <table>
+                <thead><tr><th>Code</th><th>Name</th><th>Location</th><th>Type</th><th>Authority</th></tr></thead>
+                <tbody>
+                    <tr th:each="c : ${colleges}">
+                        <td th:text="${c.code}"></td>
+                        <td th:text="${c.name}"></td>
+                        <td th:text="${c.city} + ', ' + ${c.state}"></td>
+                        <td th:text="${c.institutionType}"></td>
+                        <td th:text="${c.admissionAuthority}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

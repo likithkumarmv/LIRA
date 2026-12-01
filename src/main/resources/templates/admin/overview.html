@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Overview')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Administration Overview</h1>
+        <div class="grid-4">
+            <div class="card"><div class="stat-label">Students</div><div class="stat-value" th:text="${studentCount}">0</div></div>
+            <div class="card"><div class="stat-label">Colleges</div><div class="stat-value" th:text="${collegeCount}">0</div></div>
+            <div class="card"><div class="stat-label">Courses</div><div class="stat-value" th:text="${courseCount}">0</div></div>
+            <div class="card"><div class="stat-label">Cutoff Records</div><div class="stat-value" th:text="${cutoffCount}">0</div></div>
+        </div>
+        <div class="card">
+            <h3>Recent Audit Events</h3>
+            <table>
+                <thead><tr><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+                <tbody>
+                    <tr th:each="e : ${recentEvents}">
+                        <td th:text="${e.occurredAt}"></td>
+                        <td th:text="${e.actorEmail} + ' (' + ${e.actorRole} + ')'"></td>
+                        <td th:text="${e.action}"></td>
+                        <td th:text="${e.entityType}"></td>
+                        <td th:text="${e.details}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Results')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Assessment Results</h1>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="card" th:if="${result == null}">
+            <p>You have not completed an assessment yet.</p>
+            <a th:href="@{/student/assessment}" class="btn btn-primary">Go to Assessments</a>
+        </div>
+        <div th:if="${result != null}">
+            <div class="grid-3">
+                <div class="card">
+                    <div class="stat-label">Total Score</div>
+                    <div class="stat-value" th:text="${result.totalScore} + ' / ' + ${result.maxScore}">0 / 0</div>
+                </div>
+                <div class="card">
+                    <div class="stat-label">Overall Percentage</div>
+                    <div class="stat-value" th:text="${result.percentage} + '%'">0%</div>
+                </div>
+                <div class="card">
+                    <div class="stat-label">Next Step</div>
+                    <p style="margin:6px 0 0;"><a th:href="@{/student/recommendations}" class="btn btn-primary btn-sm">Generate Recommendations</a></p>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Domain Breakdown</h3>
+                <table>
+                    <thead><tr><th>Domain Code</th><th>Score (%)</th></tr></thead>
+                    <tbody>
+                        <tr th:each="entry : ${domainScores}">
+                            <td th:text="${entry.key}">CS</td>
+                            <td th:text="${entry.value} + '%'">0%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

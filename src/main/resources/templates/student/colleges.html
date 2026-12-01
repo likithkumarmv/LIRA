@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Explore Colleges')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Explore Colleges &amp; Courses</h1>
+        <div class="card">
+            <form th:action="@{/student/colleges}" method="get" style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;">
+                <div class="form-group" style="margin:0;min-width:200px;">
+                    <label for="domain">Domain</label>
+                    <select id="domain" name="domain" class="form-control">
+                        <option value="">All Domains</option>
+                        <option th:each="d : ${domains}" th:value="${d.code}" th:text="${d.name}" th:selected="${selectedDomain == d.code}"></option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin:0;min-width:200px;">
+                    <label for="type">Institution Type</label>
+                    <select id="type" name="type" class="form-control">
+                        <option value="">All Types</option>
+                        <option th:each="t : ${institutionTypes}" th:value="${t}" th:text="${t}" th:selected="${selectedType == t}"></option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Filter</button>
+            </form>
+        </div>
+
+        <div class="card" th:each="c : ${courses}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+                <div>
+                    <h3 style="margin-bottom:4px;" th:text="${c.name}">Course</h3>
+                    <div style="color:#4A607A;font-weight:600;" th:text="${c.college.name} + ' — ' + ${c.college.city} + ', ' + ${c.college.state}"></div>
+                    <p style="font-size:0.9rem;color:#52606D;margin:8px 0;">
+                        Domain: <strong th:text="${c.domain.name}"></strong> |
+                        Type: <strong th:text="${c.college.institutionType}"></strong> |
+                        Min %: <strong th:text="${c.minPercentage != null ? c.minPercentage + '%' : 'Not specified'}"></strong> |
+                        Verified: <span th:text="${c.lastVerifiedAt}"></span>
+                    </p>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <a th:href="${c.college.officialWebsite}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Official Site</a>
+                    <form th:action="@{/student/shortlist/add}" method="post" style="margin:0;">
+                        <input type="hidden" name="courseId" th:value="${c.id}">
+                        <button type="submit" class="btn btn-primary btn-sm">+ Shortlist</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

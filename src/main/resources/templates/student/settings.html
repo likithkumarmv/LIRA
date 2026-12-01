@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Account Settings')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Account &amp; Privacy Settings</h1>
+        <div class="card">
+            <h3>Account Summary</h3>
+            <p><strong>Name:</strong> <span th:text="${profile.user.fullName}"></span></p>
+            <p><strong>Email:</strong> <span th:text="${profile.user.email}"></span></p>
+            <p><strong>Privacy Notice Version:</strong> <span th:text="${profile.privacyNoticeVersion}"></span></p>
+            <p><strong>AI Assistant Consent:</strong> <span th:text="${profile.user.aiConsentAccepted} ? 'Enabled' : 'Disabled'"></span></p>
+            <a th:href="@{/student/profile}" class="btn btn-secondary btn-sm">Update Consent &amp; Profile</a>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

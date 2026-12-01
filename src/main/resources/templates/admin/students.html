@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Management')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Student Management</h1>
+        <div class="card">
+            <table>
+                <thead><tr><th>Name</th><th>Email</th><th>Location</th><th>Category</th><th>Route</th><th>Completion</th></tr></thead>
+                <tbody>
+                    <tr th:each="s : ${students}">
+                        <td th:text="${s.user.fullName}"></td>
+                        <td th:text="${s.user.email}"></td>
+                        <td th:text="${s.city} + ', ' + ${s.state}"></td>
+                        <td th:text="${s.categoryQuota}"></td>
+                        <td th:text="${s.preferredAdmissionRoute}"></td>
+                        <td th:text="${s.calculateCompletionPercentage()} + '%'"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

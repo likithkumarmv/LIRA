@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Welcome, <span th:text="${profile.user.fullName}">Student</span></h1>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="grid-4">
+            <div class="card">
+                <div class="stat-label">Profile Completion</div>
+                <div class="stat-value" th:text="${completionPct} + '%'">0%</div>
+                <a th:href="@{/student/profile}">Update Profile &rarr;</a>
+            </div>
+            <div class="card">
+                <div class="stat-label">Uploaded Documents</div>
+                <div class="stat-value" th:text="${documentCount}">0</div>
+                <a th:href="@{/student/documents}">Manage Documents &rarr;</a>
+            </div>
+            <div class="card">
+                <div class="stat-label">Latest Assessment</div>
+                <div class="stat-value" th:text="${latestResult != null} ? (${latestResult.percentage} + '%') : 'Pending'">Pending</div>
+                <a th:href="@{/student/assessment}">Take / View Assessment &rarr;</a>
+            </div>
+            <div class="card">
+                <div class="stat-label">Shortlisted Colleges</div>
+                <div class="stat-value" th:text="${shortlistCount}">0</div>
+                <a th:href="@{/student/shortlist}">View Shortlist &rarr;</a>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3>Latest Strength Analysis</h3>
+                <p th:if="${latestResult != null}" th:text="${latestResult.strengthsSummary}"></p>
+                <p th:if="${latestResult == null}" style="color:#52606D;">Complete an assessment to view your deterministic domain strength indicators.</p>
+                <a th:href="@{/student/strengths}" class="btn btn-secondary btn-sm">Open Strength Analysis</a>
+            </div>
+            <div class="card">
+                <h3>Course Recommendations</h3>
+                <p th:if="${latestRec != null}">
+                    Generated <span th:text="${latestRec.items.size()}">0</span> options under ruleset
+                    <code th:text="${latestRec.rulesetVersion}">2026.1.0</code>.
+                </p>
+                <p th:if="${latestRec == null}" style="color:#52606D;">Confirm your academic records and generate explainable recommendations.</p>
+                <a th:href="@{/student/recommendations}" class="btn btn-primary btn-sm">View Recommendations</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Registration Progress</h3>
+            <p th:if="${#lists.isEmpty(applications)}" style="color:#52606D;">No active college registrations yet. Shortlist a course and start its guided checklist.</p>
+            <table th:if="${!#lists.isEmpty(applications)}">
+                <thead><tr><th>College &amp; Course</th><th>Status</th><th>Checklist</th></tr></thead>
+                <tbody>
+                    <tr th:each="app : ${applications}">
+                        <td><strong th:text="${app.course.college.name}"></strong><br><span th:text="${app.course.name}"></span></td>
+                        <td><span class="badge badge-info" th:text="${app.status}">DRAFT</span></td>
+                        <td th:text="${app.completionPercentage} + '% complete'">0%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

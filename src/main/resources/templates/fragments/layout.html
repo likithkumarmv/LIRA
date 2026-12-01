@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' — LiRa'">LiRa</title>
+    <link rel="stylesheet" th:href="@{/css/lira.css}">
+</head>
+<body>
+
+<header th:fragment="publicHeader" class="topbar">
+    <a th:href="@{/}" class="brand">Li<span>Ra</span></a>
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a th:href="@{/about}">About LiRa</a>
+        <a th:href="@{/how-it-works}">How It Works</a>
+        <a th:href="@{/help}">Help</a>
+        <a th:href="@{/login}" sec:authorize="isAnonymous()" class="btn btn-secondary btn-sm">Sign In</a>
+        <a th:href="@{/register}" sec:authorize="isAnonymous()" class="btn btn-primary btn-sm">Get Started</a>
+        <a th:href="@{/student/dashboard}" sec:authorize="hasRole('STUDENT')" class="btn btn-primary btn-sm">Dashboard</a>
+        <a th:href="@{/admin/overview}" sec:authorize="hasRole('ADMIN')" class="btn btn-primary btn-sm">Admin Portal</a>
+    </nav>
+</header>
+
+<header th:fragment="appHeader" class="topbar">
+    <a th:href="@{/}" class="brand">Li<span>Ra</span> <small style="font-weight:400;font-size:0.8rem;color:#52606D;">Admissions &amp; Guidance</small></a>
+    <div class="nav-links">
+        <span style="font-size:0.88rem;color:#52606D;" sec:authentication="name">user@lira.edu</span>
+        <form th:action="@{/logout}" method="post" style="margin:0;">
+            <button type="submit" class="btn btn-secondary btn-sm">Sign Out</button>
+        </form>
+    </div>
+</header>
+
+<aside th:fragment="studentSidebar(activeNav)" class="sidebar" aria-label="Student Navigation">
+    <div class="sidebar-section">Overview</div>
+    <a th:href="@{/student/dashboard}" th:classappend="${activeNav == 'dashboard'} ? 'active'">Dashboard</a>
+    <a th:href="@{/student/profile}" th:classappend="${activeNav == 'profile'} ? 'active'">My Profile</a>
+    <a th:href="@{/student/academics}" th:classappend="${activeNav == 'academics'} ? 'active'">Academic Records</a>
+    <a th:href="@{/student/documents}" th:classappend="${activeNav == 'documents'} ? 'active'">Documents</a>
+
+    <div class="sidebar-section">Assessment &amp; Guidance</div>
+    <a th:href="@{/student/assessment}" th:classappend="${activeNav == 'assessment'} ? 'active'">Assessment</a>
+    <a th:href="@{/student/results}" th:classappend="${activeNav == 'results'} ? 'active'">My Results</a>
+    <a th:href="@{/student/strengths}" th:classappend="${activeNav == 'strengths'} ? 'active'">Strength Analysis</a>
+    <a th:href="@{/student/recommendations}" th:classappend="${activeNav == 'recommendations'} ? 'active'">Course Recommendations</a>
+    <a th:href="@{/student/cutoffs}" th:classappend="${activeNav == 'cutoffs'} ? 'active'">Cutoff Analysis</a>
+
+    <div class="sidebar-section">Colleges &amp; Registration</div>
+    <a th:href="@{/student/colleges}" th:classappend="${activeNav == 'colleges'} ? 'active'">Explore Colleges</a>
+    <a th:href="@{/student/compare}" th:classappend="${activeNav == 'compare'} ? 'active'">College Comparison</a>
+    <a th:href="@{/student/shortlist}" th:classappend="${activeNav == 'shortlist'} ? 'active'">My Shortlist</a>
+    <a th:href="@{/student/registrations}" th:classappend="${activeNav == 'registrations'} ? 'active'">Registration &amp; Tracking</a>
+
+    <div class="sidebar-section">Support</div>
+    <a th:href="@{/student/assistant}" th:classappend="${activeNav == 'assistant'} ? 'active'">LiRa Assistant</a>
+    <a th:href="@{/student/settings}" th:classappend="${activeNav == 'settings'} ? 'active'">Account Settings</a>
+</aside>
+
+<aside th:fragment="adminSidebar(activeNav)" class="sidebar" aria-label="Admin Navigation">
+    <div class="sidebar-section">Administration</div>
+    <a th:href="@{/admin/overview}" th:classappend="${activeNav == 'overview'} ? 'active'">Overview</a>
+    <a th:href="@{/admin/students}" th:classappend="${activeNav == 'students'} ? 'active'">Student Management</a>
+    <a th:href="@{/admin/colleges}" th:classappend="${activeNav == 'colleges'} ? 'active'">College Management</a>
+    <a th:href="@{/admin/courses}" th:classappend="${activeNav == 'courses'} ? 'active'">Course Management</a>
+    <a th:href="@{/admin/domains}" th:classappend="${activeNav == 'domains'} ? 'active'">Domain Management</a>
+    <a th:href="@{/admin/assessments}" th:classappend="${activeNav == 'assessments'} ? 'active'">Assessment Management</a>
+    <a th:href="@{/admin/cutoffs}" th:classappend="${activeNav == 'cutoffs'} ? 'active'">Cutoff Datasets</a>
+    <a th:href="@{/admin/registrations}" th:classappend="${activeNav == 'registrations'} ? 'active'">Registrations</a>
+    <a th:href="@{/admin/audit}" th:classappend="${activeNav == 'audit'} ? 'active'">Audit Logs</a>
+    <a th:href="@{/admin/settings}" th:classappend="${activeNav == 'settings'} ? 'active'">System Settings</a>
+</aside>
+
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+    <div th:if="${infoMessage}" class="alert alert-info" th:text="${infoMessage}"></div>
+</div>
+
+<footer th:fragment="footer" class="footer">
+    <strong>LiRa</strong> — Learner Information and Registration Assistant. Deterministic Java Admissions Guidance Platform.
+    Historical cutoffs are for reference only and do not guarantee admission.
+</footer>
+
+</body>
+</html>

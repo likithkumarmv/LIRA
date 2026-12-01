@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>My Profile</h1>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="card">
+            <form th:action="@{/student/profile}" th:object="${profileDto}" method="post">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <input id="phone" th:field="*{phone}" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="dob">Date of Birth</label>
+                        <input id="dob" th:field="*{dateOfBirth}" type="date" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="city">City</label>
+                        <input id="city" th:field="*{city}" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="state">State</label>
+                        <input id="state" th:field="*{state}" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="categoryQuota">Category / Quota</label>
+                        <select id="categoryQuota" th:field="*{categoryQuota}" class="form-control">
+                            <option value="GENERAL">GENERAL</option>
+                            <option value="OBC">OBC</option>
+                            <option value="SC">SC</option>
+                            <option value="ST">ST</option>
+                            <option value="EWS">EWS</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="route">Preferred Admission Route</label>
+                        <select id="route" th:field="*{preferredAdmissionRoute}" class="form-control">
+                            <option value="UG_ENGINEERING">UG Engineering</option>
+                            <option value="UG_MANAGEMENT">UG Management</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="preferredLocations">Preferred Locations</label>
+                    <input id="preferredLocations" th:field="*{preferredLocations}" class="form-control" placeholder="e.g., Bengaluru, Mangaluru">
+                </div>
+                <div class="form-group">
+                    <label for="careerInterests">Career &amp; Academic Interests</label>
+                    <textarea id="careerInterests" th:field="*{careerInterests}" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label style="font-weight:400;">
+                        <input type="checkbox" th:field="*{aiConsentAccepted}">
+                        Allow Gemini Assistant to use minimized LiRa context for explanations.
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Profile</button>
+            </form>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

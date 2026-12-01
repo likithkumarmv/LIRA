@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Documents')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Documents &amp; Certificates</h1>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="card">
+            <h3>Upload Private Document</h3>
+            <p style="color:#52606D;font-size:0.9rem;">Allowed: PDF, PNG, JPG, JPEG (max 10 MB). Stored in private access-controlled storage.</p>
+            <form th:action="@{/student/documents/upload}" method="post" enctype="multipart/form-data">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="docType">Document Type</label>
+                        <select id="docType" name="documentType" class="form-control">
+                            <option th:each="t : ${documentTypes}" th:value="${t}" th:text="${t}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="file">Select File</label>
+                        <input id="file" name="file" type="file" class="form-control" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Upload Document</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>My Uploaded Documents</h3>
+            <p th:if="${#lists.isEmpty(documents)}" style="color:#52606D;">No documents uploaded yet.</p>
+            <table th:if="${!#lists.isEmpty(documents)}">
+                <thead><tr><th>Filename</th><th>Type</th><th>Size</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                    <tr th:each="d : ${documents}">
+                        <td th:text="${d.originalFilename}"></td>
+                        <td th:text="${d.documentType}"></td>
+                        <td th:text="${d.fileSizeBytes / 1024} + ' KB'"></td>
+                        <td><span class="badge badge-info" th:text="${d.verificationStatus}">UPLOADED</span></td>
+                        <td style="display:flex;gap:8px;">
+                            <a th:href="@{/student/documents/{id}/download(id=${d.id})}" class="btn btn-secondary btn-sm">Download</a>
+                            <form th:action="@{/student/documents/{id}/delete(id=${d.id})}" method="post" style="margin:0;">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

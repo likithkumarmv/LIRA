@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Course Management')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Course Management</h1>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="card">
+            <h3>Add Course</h3>
+            <form th:action="@{/admin/courses}" method="post">
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>College</label>
+                        <select name="collegeId" class="form-control">
+                            <option th:each="col : ${colleges}" th:value="${col.id}" th:text="${col.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Domain</label>
+                        <select name="domainId" class="form-control">
+                            <option th:each="d : ${domains}" th:value="${d.id}" th:text="${d.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Course Code</label><input name="code" class="form-control" required></div>
+                    <div class="form-group"><label>Course Name</label><input name="name" class="form-control" required></div>
+                    <div class="form-group"><label>Degree Level</label><input name="degreeLevel" class="form-control" value="Undergraduate" required></div>
+                    <div class="form-group"><label>Admission Route</label><input name="admissionRoute" class="form-control" value="UG_ENGINEERING" required></div>
+                    <div class="form-group"><label>Min Percentage</label><input name="minPercentage" type="number" step="0.1" class="form-control"></div>
+                    <div class="form-group"><label>Required Subjects</label><input name="requiredSubjects" class="form-control" placeholder="Physics, Mathematics"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Course</button>
+            </form>
+        </div>
+        <div class="card">
+            <table>
+                <thead><tr><th>Code</th><th>Course</th><th>College</th><th>Domain</th><th>Min %</th></tr></thead>
+                <tbody>
+                    <tr th:each="c : ${courses}">
+                        <td th:text="${c.code}"></td>
+                        <td th:text="${c.name}"></td>
+                        <td th:text="${c.college.name}"></td>
+                        <td th:text="${c.domain.name}"></td>
+                        <td th:text="${c.minPercentage}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

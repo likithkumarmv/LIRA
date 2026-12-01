@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Assessment')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Available Assessments</h1>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="alert alert-info">
+            Assessments measure current domain readiness and aptitude to inform recommendations — they are not a definitive measure of your ability or future success.
+        </div>
+        <div class="card" th:each="a : ${assessments}">
+            <h3 th:text="${a.title}">Assessment Title</h3>
+            <p th:text="${a.description}"></p>
+            <p style="font-size:0.9rem;color:#52606D;">
+                Version: <strong th:text="${a.version}"></strong> |
+                Duration: <strong th:text="${a.durationMinutes} + ' mins'"></strong> |
+                Questions: <strong th:text="${a.questions.size()}"></strong>
+            </p>
+            <form th:action="@{/student/assessment/{id}/start(id=${a.id})}" method="post">
+                <button type="submit" class="btn btn-primary">Start Assessment</button>
+            </form>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

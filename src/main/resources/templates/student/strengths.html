@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Strength Analysis')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Strength Analysis</h1>
+        <div class="card" th:if="${result == null}">
+            <p>Complete an assessment first to see your domain strengths and improvement areas.</p>
+            <a th:href="@{/student/assessment}" class="btn btn-primary">Start Assessment</a>
+        </div>
+        <div th:if="${result != null}">
+            <div class="card">
+                <h3>Observed Strengths</h3>
+                <p th:text="${result.strengthsSummary}"></p>
+            </div>
+            <div class="card">
+                <h3>Areas for Practice &amp; Improvement</h3>
+                <p th:text="${result.improvementAreas}"></p>
+            </div>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

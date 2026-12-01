@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Domain Management')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Domain Management</h1>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="card">
+            <h3>Add Domain</h3>
+            <form th:action="@{/admin/domains}" method="post">
+                <div class="grid-2">
+                    <div class="form-group"><label>Code</label><input name="code" class="form-control" required></div>
+                    <div class="form-group"><label>Name</label><input name="name" class="form-control" required></div>
+                    <div class="form-group"><label>Key Subjects</label><input name="keySubjects" class="form-control" required></div>
+                    <div class="form-group"><label>Description</label><input name="description" class="form-control" required></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Domain</button>
+            </form>
+        </div>
+        <div class="card">
+            <table>
+                <thead><tr><th>Code</th><th>Name</th><th>Key Subjects</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr th:each="d : ${domains}">
+                        <td th:text="${d.code}"></td>
+                        <td th:text="${d.name}"></td>
+                        <td th:text="${d.keySubjects}"></td>
+                        <td th:text="${d.description}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

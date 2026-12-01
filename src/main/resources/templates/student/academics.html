@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Academic Records')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Academic Records</h1>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="card">
+            <h3>Confirmed &amp; Declared Records</h3>
+            <p th:if="${#lists.isEmpty(records)}" style="color:#52606D;">No academic records added yet.</p>
+            <table th:if="${!#lists.isEmpty(records)}">
+                <thead>
+                    <tr><th>Qualification</th><th>Board / University</th><th>Year</th><th>Score / Scale</th><th>Provenance</th><th>Confirmed</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${records}">
+                        <td th:text="${r.qualification}"></td>
+                        <td th:text="${r.boardOrUniversity}"></td>
+                        <td th:text="${r.passingYear}"></td>
+                        <td>
+                            <span th:if="${r.overallScore != null}" th:text="${r.overallScore} + ' (' + ${r.gradingScale} + ')'"></span>
+                            <span th:if="${r.rankValue != null}" th:text="'Rank ' + ${r.rankValue}"></span>
+                        </td>
+                        <td><span class="badge badge-info" th:text="${r.provenance}">SELF_DECLARED</span></td>
+                        <td><span class="badge" th:classappend="${r.confirmedByStudent} ? 'badge-success' : 'badge-warn'" th:text="${r.confirmedByStudent} ? 'Confirmed' : 'Pending'"></span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h3>Add Academic Record</h3>
+            <form th:action="@{/student/academics}" th:object="${academicRequest}" method="post">
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label for="qualification">Qualification</label>
+                        <input id="qualification" th:field="*{qualification}" class="form-control" placeholder="Class 12 / PUC" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="board">Board / University</label>
+                        <input id="board" th:field="*{boardOrUniversity}" class="form-control" placeholder="CBSE / Karnataka PU" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="year">Passing Year</label>
+                        <input id="year" th:field="*{passingYear}" type="number" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="scale">Grading Scale</label>
+                        <select id="scale" th:field="*{gradingScale}" class="form-control">
+                            <option value="PERCENTAGE">PERCENTAGE</option>
+                            <option value="CGPA_10">CGPA_10</option>
+                            <option value="RANK">RANK</option>
+                            <option value="GRADE">GRADE</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="overallScore">Overall Score (if Percentage/CGPA)</label>
+                        <input id="overallScore" th:field="*{overallScore}" type="number" step="0.01" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="rankValue">Rank (if Entrance Rank)</label>
+                        <input id="rankValue" th:field="*{rankValue}" type="number" class="form-control">
+                    </div>
+                </div>
+
+                <h4>Subject-wise Marks</h4>
+                <div class="grid-2">
+                    <div class="form-group" th:each="sm, stat : *{subjectMarks}">
+                        <label th:text="${sm.subjectName}">Subject</label>
+                        <input type="hidden" th:field="*{subjectMarks[__${stat.index}__].subjectName}">
+                        <input type="hidden" th:field="*{subjectMarks[__${stat.index}__].maxMarks}">
+                        <input th:field="*{subjectMarks[__${stat.index}__].obtainedMarks}" type="number" step="0.5" min="0" max="100" class="form-control" placeholder="Obtained out of 100">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label style="font-weight:400;">
+                        <input type="checkbox" th:field="*{confirmedByStudent}">
+                        I confirm these academic details are accurate.
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Academic Record</button>
+            </form>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

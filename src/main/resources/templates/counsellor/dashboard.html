@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Counsellor Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<main class="container">
+    <h1>Counsellor Review Workspace</h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <p style="color:#52606D;">Counsellors can review student progress and add guidance notes without modifying student marks or assessment scores.</p>
+
+    <div class="card">
+        <h3>Student Applications</h3>
+        <p th:if="${#lists.isEmpty(applications)}" style="color:#52606D;">No registration applications submitted or in progress yet.</p>
+        <table th:if="${!#lists.isEmpty(applications)}">
+            <thead><tr><th>Student</th><th>Course &amp; College</th><th>Status</th><th>Counsellor Notes</th></tr></thead>
+            <tbody>
+                <tr th:each="app : ${applications}">
+                    <td th:text="${app.student.user.fullName}"></td>
+                    <td th:text="${app.course.college.name} + ' — ' + ${app.course.name}"></td>
+                    <td th:text="${app.status}"></td>
+                    <td>
+                        <form th:action="@{/counsellor/applications/{id}/notes(id=${app.id})}" method="post" style="display:flex;gap:8px;">
+                            <input name="note" class="form-control" th:value="${app.counsellorNotes}" placeholder="Add guidance note...">
+                            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

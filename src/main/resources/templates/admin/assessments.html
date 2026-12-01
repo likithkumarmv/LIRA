@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Assessment Management')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: adminSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>Assessment Management</h1>
+        <div class="card">
+            <table>
+                <thead><tr><th>Title</th><th>Version</th><th>Duration</th><th>Questions</th><th>Active</th></tr></thead>
+                <tbody>
+                    <tr th:each="a : ${assessments}">
+                        <td th:text="${a.title}"></td>
+                        <td th:text="${a.version}"></td>
+                        <td th:text="${a.durationMinutes} + ' mins'"></td>
+                        <td th:text="${a.questions.size()}"></td>
+                        <td th:text="${a.active}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

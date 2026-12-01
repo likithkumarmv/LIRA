@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Shortlist')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>My Shortlist</h1>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="card">
+            <p th:if="${#lists.isEmpty(shortlist.items)}" style="color:#52606D;">Your shortlist is empty. Explore colleges or recommendations to shortlist options.</p>
+            <table th:if="${!#lists.isEmpty(shortlist.items)}">
+                <thead><tr><th>#</th><th>College</th><th>Course</th><th>Actions</th></tr></thead>
+                <tbody>
+                    <tr th:each="item : ${shortlist.items}">
+                        <td th:text="${item.priorityOrder}">1</td>
+                        <td th:text="${item.course.college.name}"></td>
+                        <td th:text="${item.course.name}"></td>
+                        <td style="display:flex;gap:8px;">
+                            <form th:action="@{/student/registrations/start}" method="post" style="margin:0;">
+                                <input type="hidden" name="courseId" th:value="${item.course.id}">
+                                <button type="submit" class="btn btn-primary btn-sm">Start Registration</button>
+                            </form>
+                            <form th:action="@{/student/shortlist/remove}" method="post" style="margin:0;">
+                                <input type="hidden" name="courseId" th:value="${item.course.id}">
+                                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

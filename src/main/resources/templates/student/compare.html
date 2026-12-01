@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('College Comparison')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <h1>College Comparison</h1>
+        <div class="card">
+            <p th:if="${#lists.isEmpty(shortlistItems)}" style="color:#52606D;">Add at least two courses to your shortlist to compare them side-by-side.</p>
+            <table th:if="${!#lists.isEmpty(shortlistItems)}">
+                <thead><tr><th>College</th><th>Course</th><th>Location</th><th>Type</th><th>Min %</th><th>Annual Fee (INR)</th><th>Source Verified</th></tr></thead>
+                <tbody>
+                    <tr th:each="item : ${shortlistItems}">
+                        <td th:text="${item.course.college.name}"></td>
+                        <td th:text="${item.course.name}"></td>
+                        <td th:text="${item.course.college.city} + ', ' + ${item.course.college.state}"></td>
+                        <td th:text="${item.course.college.institutionType}"></td>
+                        <td th:text="${item.course.minPercentage != null ? item.course.minPercentage + '%' : 'N/A'}"></td>
+                        <td th:text="${item.course.feeVerified && item.course.annualFeeInr != null ? item.course.annualFeeInr : 'Unverified'}"></td>
+                        <td th:text="${item.course.lastVerifiedAt}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,11 @@
+target/
+.mvn/wrapper/maven-wrapper.jar
+*.log
+.env
+.env.local
+uploads/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.zip

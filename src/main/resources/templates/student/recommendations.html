@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Course Recommendations')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: appHeader}"></header>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: studentSidebar(${activeNav})}"></aside>
+    <main class="main-content">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <h1 style="margin:0;">Course &amp; College Recommendations</h1>
+            <form th:action="@{/student/recommendations/generate}" method="post" style="margin:0;">
+                <button type="submit" class="btn btn-primary">Generate / Recalculate</button>
+            </form>
+        </div>
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="alert alert-warn" style="margin-top:16px;">
+            LiRa keeps <strong>Eligibility</strong>, <strong>Strength Alignment</strong>, and <strong>Historical Cutoff Comparison</strong> separate. Historical cutoffs do not guarantee future admission.
+        </div>
+
+        <div class="card" th:if="${recommendation == null}">
+            <p>Click <strong>Generate / Recalculate</strong> to evaluate your confirmed academic records and assessment scores.</p>
+        </div>
+
+        <div th:if="${recommendation != null}">
+            <p style="font-size:0.88rem;color:#52606D;">
+                Ruleset: <code th:text="${recommendation.rulesetVersion}"></code> |
+                Cutoff Dataset: <code th:text="${recommendation.cutoffDatasetVersion}"></code>
+            </p>
+            <div class="card" th:each="item : ${recommendation.items}">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+                    <div>
+                        <h3 style="margin-bottom:4px;" th:text="${item.course.name}">Course</h3>
+                        <div style="color:#4A607A;font-weight:600;" th:text="${item.course.college.name} + ' (' + ${item.course.college.city} + ', ' + ${item.course.college.state} + ')'">College</div>
+                    </div>
+                    <form th:action="@{/student/shortlist/add}" method="post" style="margin:0;">
+                        <input type="hidden" name="courseId" th:value="${item.course.id}">
+                        <button type="submit" class="btn btn-secondary btn-sm">+ Shortlist</button>
+                    </form>
+                </div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;">
+                    <span class="badge badge-info" th:text="'Eligibility: ' + ${item.eligibilityStatus.label}"></span>
+                    <span class="badge badge-success" th:text="'Strength Alignment: ' + ${item.strengthAlignment.label} + ' (' + ${item.suitabilityScore} + ')'"></span>
+                    <span class="badge badge-warn" th:text="'Historical Cutoff: ' + ${item.cutoffComparison.label}"></span>
+                </div>
+
+                <p style="margin:6px 0;"><strong>Why recommended:</strong> <span th:text="${item.explanation}"></span></p>
+                <p style="margin:6px 0;font-size:0.9rem;color:#52606D;" th:if="${item.cutoffContext != null}" th:text="${item.cutoffContext}"></p>
+                <p style="margin:6px 0;font-size:0.9rem;color:#92400E;" th:if="${item.missingDataNotes != null}">
+                    <strong>Missing data / assumptions:</strong> <span th:text="${item.missingDataNotes}"></span>
+                </p>
+            </div>
+        </div>
+    </main>
+</div>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
